@@ -1,0 +1,48 @@
+package server
+
+import (
+	"net/http"
+
+	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/99designs/gqlgen/graphql/handler/extension"
+	"github.com/99designs/gqlgen/graphql/handler/lru"
+	"github.com/99designs/gqlgen/graphql/handler/transport"
+	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/vektah/gqlparser/v2/ast"
+
+	"github.com/visakm/api-gateway/graph/generated"
+	"github.com/visakm/api-gateway/graph/resolvers"
+	grpcClient "github.com/visakm/grpc/client"
+	"github.com/visakm/grpc/protobuf/archetype_pb"
+)
+
+func injectServices() *resolvers.Resolver {
+
+	ArchetypeMicroStub := archetype_pb.NewArchetypeMicroClient(grpcClient.Connect())
+
+	return &resolvers.Resolver{
+		ArchetypeMicroStub: ArchetypeMicroStub,
+	}
+}
+
+func Serve() (*handler.Server, http.Handler) {
+
+	srv := handler.New(generated.NewExecutableSchema(generated.Config{
+		Resolvers: injectServices(),
+	}))
+
+	srv.AddTransport(transport.Options{})
+	srv.AddTransport(transport.GET{})
+	srv.AddTransport(transport.POST{})
+
+	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
+
+	srv.Use(extension.Introspection{})
+	srv.Use(extension.AutomaticPersistedQuery{
+		Cache: lru.New[string](100),
+	})
+
+	playground := playground.ApolloSandboxHandler("GraphQL Playground", "/graphql")
+
+	return srv, playground
+}

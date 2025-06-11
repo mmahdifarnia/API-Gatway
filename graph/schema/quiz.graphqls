@@ -1,0 +1,67 @@
+type Answer {
+  number: Uint8! #this number also represents the associated archetype
+  text: String!
+}
+
+type Question {
+  number: Uint8!
+  title: String!
+  text: String!
+  answers: [Answer!]!
+}
+
+type Quiz {
+  id: String!
+  questions: [Question!]!
+  active: Boolean!
+  version: String!
+  created_at: Time!
+  updated_at: Time!
+}
+
+type QuizParams {
+  id: String!
+  intensity_max: Uint8!
+  count_weight: Float!
+  intensity_weight: Float!
+  exponent: Float!
+  jitter: Float!
+  noise_scale: Float!
+  active: Boolean!
+  created_at: Time!
+  updated_at: Time!
+}
+
+type TakeQuiz {
+  id: String!
+  user_id: String!
+  options: Uint8Hash
+  quiz_id: String!
+  started_at: Time!
+  completed_at: Time
+  result: Result
+}
+
+input GetTakeQuizInput {
+  id: ID!
+}
+
+input CheckQuestionInput {
+  question_no: Uint8!
+  answers: [AnswerInput!]!
+  take_quiz_id: ID!
+}
+
+input AnswerInput {
+  answer_no: Uint8!
+  intensity: Uint8!
+}
+
+input StartQuizInput {
+  quiz_id: ID!
+  user_id: ID!
+}
+
+input FinishQuizInput {
+  take_quiz_id: ID!
+}

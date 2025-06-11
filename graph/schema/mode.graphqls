@@ -1,0 +1,16 @@
+enum ModeType {
+  PRIMARY
+  SUPPORTING
+  SHADOW
+}
+
+type Mode {
+  id: String!
+  archetype: ShortArchetype!
+  type: ModeType!
+  description: String!
+  symbolic_task: String!
+  astrology: String
+  created_at: Time!
+  updated_at: Time!
+}

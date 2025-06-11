@@ -1,0 +1,16 @@
+scalar Time
+scalar Uint8
+scalar Uint8Hash
+
+type Query {
+  Archetype(id: String!): Archetype
+  Archetypes: [ShortArchetype!]!
+  Quiz: Quiz!
+  GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
+}
+
+type Mutation {
+  CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
+  StartQuiz(input: StartQuizInput!): TakeQuiz!
+  FinishQuiz(input: FinishQuizInput!): TakeQuiz!
+}

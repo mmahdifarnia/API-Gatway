@@ -1,0 +1,11 @@
+type Score {
+  archetype_name: ArchetypeName!
+  score: Float!
+}
+
+type Result {
+  primary_mode: Mode!
+  supporting_mode: Mode!
+  shadow_mode: Mode!
+  pdf: File!
+}
