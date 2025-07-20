@@ -1,4 +1,4 @@
-.PHONY: run build test clean deps dev dev-tools gqlgen docker-build docker-run
+.PHONY: run build clean deps dev dev-tools gqlgen 
 
 # Variables
 APP_NAME=api-gateway
@@ -11,10 +11,6 @@ run:
 # Build the application
 build:
 	go build -o bin/$(APP_NAME) main.go
-
-# Run tests
-test:
-	go test -v ./...
 
 gqlgen:
 	go run github.com/99designs/gqlgen generate
@@ -33,6 +29,10 @@ dev-tools:
 	go run -mod=mod github.com/air-verse/air@latest -c .air.toml
 
 
+clean-dev:
+	rm -rf air
+	go clean -modcache
+
 # Download dependencies
 deps:
 	go mod tidy
@@ -44,14 +44,3 @@ fmt:
 # Lint code (requires golangci-lint)
 lint:
 	golangci-lint run --fix
-
-# Docker build
-docker-build:
-	docker build -t $(APP_NAME) .
-
-# Docker run
-docker-run:
-	docker run -p $(PORT):$(PORT) $(APP_NAME)
-
-# Show help
-help:

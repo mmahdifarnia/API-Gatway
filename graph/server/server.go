@@ -10,6 +10,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/vektah/gqlparser/v2/ast"
 
+	"github.com/visakm/api-gateway/config"
 	"github.com/visakm/api-gateway/graph/generated"
 	"github.com/visakm/api-gateway/graph/resolvers"
 	grpcClient "github.com/visakm/grpc/client"
@@ -18,7 +19,7 @@ import (
 
 func injectServices() *resolvers.Resolver {
 
-	ArchetypeMicroStub := archetype_pb.NewArchetypeMicroClient(grpcClient.Connect())
+	ArchetypeMicroStub := archetype_pb.NewArchetypeMicroClient(grpcClient.Connect(config.APP_CONFIG.GRPC_ARCHETYPE_SERVER_ADDR))
 
 	return &resolvers.Resolver{
 		ArchetypeMicroStub: ArchetypeMicroStub,
@@ -42,7 +43,7 @@ func Serve() (*handler.Server, http.Handler) {
 		Cache: lru.New[string](100),
 	})
 
-	playground := playground.ApolloSandboxHandler("GraphQL Playground", "/graphql")
+	playground := playground.ApolloSandboxHandler("GraphQL Playground", config.APP_CONFIG.GQL_SERVER_ROUTE)
 
 	return srv, playground
 }
