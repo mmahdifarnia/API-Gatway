@@ -1,4 +1,0 @@
-type File {
-  file_path: String!
-  created_at: Time!
-}

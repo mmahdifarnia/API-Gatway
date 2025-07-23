@@ -14,15 +14,17 @@ import (
 	"github.com/visakm/api-gateway/graph/generated"
 	"github.com/visakm/api-gateway/graph/resolvers"
 	grpcClient "github.com/visakm/grpc/client"
+	"github.com/visakm/grpc/protobuf/aaa_pb"
 	"github.com/visakm/grpc/protobuf/archetype_pb"
 )
 
 func injectServices() *resolvers.Resolver {
 
 	ArchetypeMicroStub := archetype_pb.NewArchetypeMicroClient(grpcClient.Connect(config.APP_CONFIG.GRPC_ARCHETYPE_SERVER_ADDR))
-
+	AAAMicroStub := aaa_pb.NewAAAMicroClient(grpcClient.Connect(config.APP_CONFIG.GRPC_AAA_SERVER_ADDR))
 	return &resolvers.Resolver{
 		ArchetypeMicroStub: ArchetypeMicroStub,
+		AAAMicroStub:       AAAMicroStub,
 	}
 }
 

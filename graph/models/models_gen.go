@@ -9,8 +9,23 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/99designs/gqlgen/graphql"
 	"github.com/visakm/api-gateway/graph/scalar"
 )
+
+type Address struct {
+	Country    string `json:"country"`
+	City       string `json:"city"`
+	Street     string `json:"street"`
+	PostalCode string `json:"postal_code"`
+}
+
+type AddressInput struct {
+	Country    string `json:"country"`
+	City       string `json:"city"`
+	Street     string `json:"street"`
+	PostalCode string `json:"postal_code"`
+}
 
 type Answer struct {
 	Number uint8  `json:"number"`
@@ -44,15 +59,31 @@ type Archetype struct {
 	UpdatedAt          time.Time     `json:"updated_at"`
 }
 
+type AuthToken struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+}
+
 type CheckQuestionInput struct {
 	QuestionNo uint8          `json:"question_no"`
 	Answers    []*AnswerInput `json:"answers"`
 	TakeQuizID string         `json:"take_quiz_id"`
 }
 
+type CreateUserInput struct {
+	FirstName string          `json:"first_name"`
+	LastName  string          `json:"last_name"`
+	Email     string          `json:"email"`
+	Password  string          `json:"password"`
+	Username  *string         `json:"username,omitempty"`
+	Avatar    *graphql.Upload `json:"avatar,omitempty"`
+	Address   *AddressInput   `json:"address,omitempty"`
+}
+
 type File struct {
-	FilePath  string    `json:"file_path"`
-	CreatedAt time.Time `json:"created_at"`
+	FilePath  string         `json:"file_path"`
+	Metadata  map[string]any `json:"metadata"`
+	CreatedAt time.Time      `json:"created_at"`
 }
 
 type FinishQuizInput struct {
@@ -60,6 +91,10 @@ type FinishQuizInput struct {
 }
 
 type GetTakeQuizInput struct {
+	ID string `json:"id"`
+}
+
+type GetUserInput struct {
 	ID string `json:"id"`
 }
 
@@ -109,6 +144,10 @@ type QuizParams struct {
 	UpdatedAt       time.Time `json:"updated_at"`
 }
 
+type RefreshTokenInput struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
 type Result struct {
 	PrimaryMode    *Mode `json:"primary_mode"`
 	SupportingMode *Mode `json:"supporting_mode"`
@@ -131,6 +170,18 @@ type ShortArchetype struct {
 	Language string        `json:"language"`
 }
 
+type SignInInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type SignUpInput struct {
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	Email     string `json:"email"`
+	Password  string `json:"password"`
+}
+
 type StartQuizInput struct {
 	QuizID string `json:"quiz_id"`
 	UserID string `json:"user_id"`
@@ -144,6 +195,26 @@ type TakeQuiz struct {
 	StartedAt   time.Time        `json:"started_at"`
 	CompletedAt *time.Time       `json:"completed_at,omitempty"`
 	Result      *Result          `json:"result,omitempty"`
+}
+
+type UpdateUserInput struct {
+	ID        string          `json:"id"`
+	FirstName *string         `json:"first_name,omitempty"`
+	LastName  *string         `json:"last_name,omitempty"`
+	Email     *string         `json:"email,omitempty"`
+	Password  *string         `json:"password,omitempty"`
+	Avatar    *graphql.Upload `json:"avatar,omitempty"`
+	Address   *AddressInput   `json:"address,omitempty"`
+}
+
+type User struct {
+	ID        string   `json:"id"`
+	FirstName string   `json:"first_name"`
+	LastName  string   `json:"last_name"`
+	Username  *string  `json:"username,omitempty"`
+	Email     string   `json:"email"`
+	Avatar    *File    `json:"avatar,omitempty"`
+	Address   *Address `json:"address,omitempty"`
 }
 
 type ModeType string

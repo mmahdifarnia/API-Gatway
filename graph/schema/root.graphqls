@@ -1,16 +1,30 @@
 scalar Time
 scalar Uint8
 scalar Uint8Hash
+scalar JSON
 
 type Query {
   Archetype(id: String!): Archetype
   Archetypes: [ShortArchetype!]!
   Quiz: Quiz!
   GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
+  GetUser(input: GetUserInput!): User!
 }
 
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
   FinishQuiz(input: FinishQuizInput!): TakeQuiz!
+  UpdateUser(input: UpdateUserInput!): User!
+  CreateUser(input: CreateUserInput!): User!
+  DeleteUser(id: String!): User!
+  # SignIn(input: SignInInput!): AuthToken!
+  # SignUp(input: SignUpInput!): AuthToken!
+  # RefreshToken(input: RefreshTokenInput!): AuthToken!
+}
+
+type File {
+  file_path: String!
+  metadata: JSON!
+  created_at: Time!
 }

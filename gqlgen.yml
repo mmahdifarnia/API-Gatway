@@ -1,6 +1,6 @@
 # Where are all the schema files located? globs are supported eg  src/**/*.graphqls
 schema:
-  - graph/schema/*.graphqls
+  - graph/schema/**/*.graphqls
 
 # Where should the generated server code go?
 exec:
@@ -74,7 +74,7 @@ resolver:
 # omit_root_models: false
 
 # Optional: turn on to exclude resolver fields from the generated models file.
-# omit_resolver_fields: false
+omit_resolver_fields: true
 
 # Optional: turn off to make struct-type struct fields not use pointers
 # e.g. type Thing struct { FieldA OtherThing } instead of { FieldA *OtherThing }
@@ -157,7 +157,9 @@ models:
   Uint8Hash:
     model:
       - github.com/visakm/api-gateway/graph/scalar.Uint8Hash
-
+  JSON:
+    model:
+      - github.com/99designs/gqlgen/graphql.Map
   # The GraphQL spec explicitly states that the Int type is a signed 32-bit
   # integer. Using Go int or int64 to represent it can lead to unexpected
   # behavior, and some GraphQL tools like Apollo Router will fail when
@@ -167,38 +169,5 @@ models:
   # integers, or ignore the spec and bind Int to graphql.Int / graphql.Int64
   # # (the default behavior of gqlgen). This is fine in simple use cases when you
   # # do not need to worry about interoperability and only expect small numbers.
-
-  # Archetype:
-  #   model: github.com/visakm/models/archetype_mdl.Archetype
-  # ShortArchetype:
-  #   model: github.com/visakm/models/archetype_mdl.ShortArchetype
   ArchetypeName:
     model: github.com/visakm/api-gateway/graph/models.ArchetypeName
-  # File:
-  #   model: github.com/visakm/models/archetype_mdl.File
-  # Quiz:
-  #   model: github.com/visakm/models/archetype_mdl.Quiz
-  # Question:
-  #   model: github.com/visakm/models/archetype_mdl.Question
-  # Answer:
-  #   model: github.com/visakm/models/archetype_mdl.Answer
-  # TakeQuiz:
-  #   model: github.com/visakm/models/archetype_mdl.TakeQuiz
-  # ModeType:
-  #   model: github.com/visakm/models/archetype_mdl.ModeType
-  # Mode:
-  #   model: github.com/visakm/models/archetype_mdl.Mode
-  # Result:
-  #   model: github.com/visakm/models/archetype_mdl.Result
-  # Score:
-  #   model: github.com/visakm/models/archetype_mdl.Score
-  # QuizParams:
-  #   model: github.com/visakm/models/archetype_mdl.QuizParams
-  # CheckQuestionInput:
-  #   model: github.com/visakm/models/archetype_mdl.CheckQuestionInput
-  # AnswerInput:
-  #   model: github.com/visakm/models/archetype_mdl.AnswerInput
-  # StartQuizInput:
-  #   model: github.com/visakm/models/archetype_mdl.StartQuizInput
-  # FinishQuizInput:
-  #   model: github.com/visakm/models/archetype_mdl.FinishQuizInput

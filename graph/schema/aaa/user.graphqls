@@ -1,0 +1,45 @@
+type User {
+  id: String!
+  first_name: String!
+  last_name: String!
+  username: String
+  email: String!
+  avatar: File
+  address: Address
+}
+
+type Address {
+  country: String!
+  city: String!
+  street: String!
+  postal_code: String!
+}
+
+input UpdateUserInput {
+  id: String!
+  first_name: String
+  last_name: String
+  email: String
+  password: String
+  address: AddressInput
+}
+
+input CreateUserInput {
+  first_name: String!
+  last_name: String!
+  email: String!
+  password: String!
+  username: String
+  address: AddressInput
+}
+
+input GetUserInput {
+  id: String!
+}
+
+input AddressInput {
+  country: String!
+  city: String!
+  street: String!
+  postal_code: String!
+}

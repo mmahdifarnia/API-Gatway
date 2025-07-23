@@ -1,6 +1,9 @@
 package resolvers
 
-import "github.com/visakm/grpc/protobuf/archetype_pb"
+import (
+	"github.com/visakm/grpc/protobuf/aaa_pb"
+	"github.com/visakm/grpc/protobuf/archetype_pb"
+)
 
 // This file will not be regenerated automatically.
 //
@@ -8,4 +11,5 @@ import "github.com/visakm/grpc/protobuf/archetype_pb"
 
 type Resolver struct {
 	ArchetypeMicroStub archetype_pb.ArchetypeMicroClient
+	AAAMicroStub       aaa_pb.AAAMicroClient
 }

@@ -47,15 +47,14 @@ func ConvertResultPBToGQL(resultPB *archetype_pb.ResultPB) *models.Result {
 	modesGQL := make(map[models.ModeType]*models.Mode, 3)
 
 	for len(modesGQL) < 3 {
-		select {
-		case modeGQL := <-modesChan:
-			modesGQL[modeGQL.Type] = modeGQL
-		}
+		modeGQL := <-modesChan
+		modesGQL[modeGQL.Type] = modeGQL
 	}
 
 	pdfGQL := &models.File{
 		FilePath:  resultPB.GetPdf().GetFilepath(),
 		CreatedAt: resultPB.GetPdf().GetCreatedAt().AsTime(),
+		Metadata:  ConvertMetadataPBToGQL(resultPB.GetPdf().GetMetadata()),
 	}
 
 	return &models.Result{
