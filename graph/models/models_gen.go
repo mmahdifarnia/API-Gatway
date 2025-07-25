@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/99designs/gqlgen/graphql"
 	"github.com/visakm/api-gateway/graph/scalar"
 )
 
@@ -71,13 +70,16 @@ type CheckQuestionInput struct {
 }
 
 type CreateUserInput struct {
-	FirstName string          `json:"first_name"`
-	LastName  string          `json:"last_name"`
-	Email     string          `json:"email"`
-	Password  string          `json:"password"`
-	Username  *string         `json:"username,omitempty"`
-	Avatar    *graphql.Upload `json:"avatar,omitempty"`
-	Address   *AddressInput   `json:"address,omitempty"`
+	FirstName string        `json:"first_name"`
+	LastName  string        `json:"last_name"`
+	Email     string        `json:"email"`
+	Password  string        `json:"password"`
+	Username  *string       `json:"username,omitempty"`
+	Address   *AddressInput `json:"address,omitempty"`
+}
+
+type DownloadResultInput struct {
+	TakeQuizID string `json:"take_quiz_id"`
 }
 
 type File struct {
@@ -198,13 +200,12 @@ type TakeQuiz struct {
 }
 
 type UpdateUserInput struct {
-	ID        string          `json:"id"`
-	FirstName *string         `json:"first_name,omitempty"`
-	LastName  *string         `json:"last_name,omitempty"`
-	Email     *string         `json:"email,omitempty"`
-	Password  *string         `json:"password,omitempty"`
-	Avatar    *graphql.Upload `json:"avatar,omitempty"`
-	Address   *AddressInput   `json:"address,omitempty"`
+	ID        string        `json:"id"`
+	FirstName *string       `json:"first_name,omitempty"`
+	LastName  *string       `json:"last_name,omitempty"`
+	Email     *string       `json:"email,omitempty"`
+	Password  *string       `json:"password,omitempty"`
+	Address   *AddressInput `json:"address,omitempty"`
 }
 
 type User struct {

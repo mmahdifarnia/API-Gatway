@@ -125,3 +125,15 @@ func (r *mutationResolver) FinishQuiz(ctx context.Context, input models.FinishQu
 	}
 	return takeQuizGQL, nil
 }
+
+func (r *queryResolver) DownloadResult(ctx context.Context, input models.DownloadResultInput) (string, error) {
+	resultURLPB, err := r.ArchetypeMicroStub.DownloadResult(ctx, &archetype_pb.DownloadResultInputPB{
+		TakeQuizId: input.TakeQuizID,
+	})
+
+	if err != nil {
+		return "", err
+	}
+
+	return resultURLPB.GetUrl(), nil
+}

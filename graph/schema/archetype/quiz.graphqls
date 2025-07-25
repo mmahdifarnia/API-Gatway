@@ -65,3 +65,7 @@ input StartQuizInput {
 input FinishQuizInput {
   take_quiz_id: ID!
 }
+
+input DownloadResultInput {
+  take_quiz_id: ID!
+}

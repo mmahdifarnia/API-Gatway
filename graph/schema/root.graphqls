@@ -9,6 +9,7 @@ type Query {
   Quiz: Quiz!
   GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
   GetUser(input: GetUserInput!): User!
+  DownloadResult(input: DownloadResultInput!): String!
 }
 
 type Mutation {

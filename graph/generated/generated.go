@@ -114,11 +114,12 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Archetype   func(childComplexity int, id string) int
-		Archetypes  func(childComplexity int) int
-		GetTakeQuiz func(childComplexity int, input models.GetTakeQuizInput) int
-		GetUser     func(childComplexity int, input models.GetUserInput) int
-		Quiz        func(childComplexity int) int
+		Archetype      func(childComplexity int, id string) int
+		Archetypes     func(childComplexity int) int
+		DownloadResult func(childComplexity int, input models.DownloadResultInput) int
+		GetTakeQuiz    func(childComplexity int, input models.GetTakeQuizInput) int
+		GetUser        func(childComplexity int, input models.GetUserInput) int
+		Quiz           func(childComplexity int) int
 	}
 
 	Question struct {
@@ -207,6 +208,7 @@ type QueryResolver interface {
 	Quiz(ctx context.Context) (*models.Quiz, error)
 	GetTakeQuiz(ctx context.Context, input models.GetTakeQuizInput) (*models.TakeQuiz, error)
 	GetUser(ctx context.Context, input models.GetUserInput) (*models.User, error)
+	DownloadResult(ctx context.Context, input models.DownloadResultInput) (string, error)
 }
 
 type executableSchema struct {
@@ -585,6 +587,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Query.Archetypes(childComplexity), true
 
+	case "Query.DownloadResult":
+		if e.complexity.Query.DownloadResult == nil {
+			break
+		}
+
+		args, err := ec.field_Query_DownloadResult_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.DownloadResult(childComplexity, args["input"].(models.DownloadResultInput)), true
+
 	case "Query.GetTakeQuiz":
 		if e.complexity.Query.GetTakeQuiz == nil {
 			break
@@ -957,6 +971,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputAnswerInput,
 		ec.unmarshalInputCheckQuestionInput,
 		ec.unmarshalInputCreateUserInput,
+		ec.unmarshalInputDownloadResultInput,
 		ec.unmarshalInputFinishQuizInput,
 		ec.unmarshalInputGetTakeQuizInput,
 		ec.unmarshalInputGetUserInput,
@@ -1106,7 +1121,6 @@ input UpdateUserInput {
   last_name: String
   email: String
   password: String
-  avatar: Upload
   address: AddressInput
 }
 
@@ -1116,7 +1130,6 @@ input CreateUserInput {
   email: String!
   password: String!
   username: String
-  avatar: Upload
   address: AddressInput
 }
 
@@ -1260,6 +1273,10 @@ input StartQuizInput {
 input FinishQuizInput {
   take_quiz_id: ID!
 }
+
+input DownloadResultInput {
+  take_quiz_id: ID!
+}
 `, BuiltIn: false},
 	{Name: "../schema/archetype/result.graphqls", Input: `type Score {
   archetype_name: ArchetypeName!
@@ -1277,7 +1294,6 @@ type Result {
 scalar Uint8
 scalar Uint8Hash
 scalar JSON
-scalar Upload
 
 type Query {
   Archetype(id: String!): Archetype
@@ -1285,6 +1301,7 @@ type Query {
   Quiz: Quiz!
   GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
   GetUser(input: GetUserInput!): User!
+  DownloadResult(input: DownloadResultInput!): String!
 }
 
 type Mutation {
@@ -1470,6 +1487,29 @@ func (ec *executionContext) field_Query_Archetype_argsID(
 	}
 
 	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Query_DownloadResult_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_Query_DownloadResult_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Query_DownloadResult_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (models.DownloadResultInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNDownloadResultInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐDownloadResultInput(ctx, tmp)
+	}
+
+	var zeroVal models.DownloadResultInput
 	return zeroVal, nil
 }
 
@@ -4099,6 +4139,61 @@ func (ec *executionContext) fieldContext_Query_GetUser(ctx context.Context, fiel
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Query_GetUser_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_DownloadResult(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_DownloadResult(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().DownloadResult(rctx, fc.Args["input"].(models.DownloadResultInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_DownloadResult(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_DownloadResult_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -8473,7 +8568,7 @@ func (ec *executionContext) unmarshalInputCreateUserInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"first_name", "last_name", "email", "password", "username", "avatar", "address"}
+	fieldsInOrder := [...]string{"first_name", "last_name", "email", "password", "username", "address"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -8515,13 +8610,6 @@ func (ec *executionContext) unmarshalInputCreateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.Username = data
-		case "avatar":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatar"))
-			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Avatar = data
 		case "address":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("address"))
 			data, err := ec.unmarshalOAddressInput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐAddressInput(ctx, v)
@@ -8529,6 +8617,33 @@ func (ec *executionContext) unmarshalInputCreateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.Address = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputDownloadResultInput(ctx context.Context, obj any) (models.DownloadResultInput, error) {
+	var it models.DownloadResultInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"take_quiz_id"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "take_quiz_id":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("take_quiz_id"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TakeQuizID = data
 		}
 	}
 
@@ -8766,7 +8881,7 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "first_name", "last_name", "email", "password", "avatar", "address"}
+	fieldsInOrder := [...]string{"id", "first_name", "last_name", "email", "password", "address"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -8808,13 +8923,6 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.Password = data
-		case "avatar":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("avatar"))
-			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Avatar = data
 		case "address":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("address"))
 			data, err := ec.unmarshalOAddressInput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐAddressInput(ctx, v)
@@ -9425,6 +9533,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_GetUser(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "DownloadResult":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_DownloadResult(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -10409,6 +10539,11 @@ func (ec *executionContext) unmarshalNCreateUserInput2githubᚗcomᚋvisakmᚋap
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNDownloadResultInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐDownloadResultInput(ctx context.Context, v any) (models.DownloadResultInput, error) {
+	res, err := ec.unmarshalInputDownloadResultInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNFile2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐFile(ctx context.Context, sel ast.SelectionSet, v *models.File) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -11146,24 +11281,6 @@ func (ec *executionContext) marshalOUint8Hash2githubᚗcomᚋvisakmᚋapiᚑgate
 	_ = sel
 	_ = ctx
 	res := scalar.MarshalUint8Hash(v)
-	return res
-}
-
-func (ec *executionContext) unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx context.Context, v any) (*graphql.Upload, error) {
-	if v == nil {
-		return nil, nil
-	}
-	res, err := graphql.UnmarshalUpload(v)
-	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx context.Context, sel ast.SelectionSet, v *graphql.Upload) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	_ = sel
-	_ = ctx
-	res := graphql.MarshalUpload(*v)
 	return res
 }
 
