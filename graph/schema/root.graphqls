@@ -15,7 +15,7 @@ type Query {
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
-  FinishQuiz(input: FinishQuizInput!): TakeQuiz!
+  # FinishQuiz(input: FinishQuizInput!): TakeQuiz!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
   DeleteUser(id: String!): User!

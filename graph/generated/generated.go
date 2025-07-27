@@ -108,7 +108,6 @@ type ComplexityRoot struct {
 		CheckQuestion func(childComplexity int, input models.CheckQuestionInput) int
 		CreateUser    func(childComplexity int, input models.CreateUserInput) int
 		DeleteUser    func(childComplexity int, id string) int
-		FinishQuiz    func(childComplexity int, input models.FinishQuizInput) int
 		StartQuiz     func(childComplexity int, input models.StartQuizInput) int
 		UpdateUser    func(childComplexity int, input models.UpdateUserInput) int
 	}
@@ -197,7 +196,6 @@ type ComplexityRoot struct {
 type MutationResolver interface {
 	CheckQuestion(ctx context.Context, input models.CheckQuestionInput) (*models.TakeQuiz, error)
 	StartQuiz(ctx context.Context, input models.StartQuizInput) (*models.TakeQuiz, error)
-	FinishQuiz(ctx context.Context, input models.FinishQuizInput) (*models.TakeQuiz, error)
 	UpdateUser(ctx context.Context, input models.UpdateUserInput) (*models.User, error)
 	CreateUser(ctx context.Context, input models.CreateUserInput) (*models.User, error)
 	DeleteUser(ctx context.Context, id string) (*models.User, error)
@@ -531,18 +529,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Mutation.DeleteUser(childComplexity, args["id"].(string)), true
-
-	case "Mutation.FinishQuiz":
-		if e.complexity.Mutation.FinishQuiz == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_FinishQuiz_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.FinishQuiz(childComplexity, args["input"].(models.FinishQuizInput)), true
 
 	case "Mutation.StartQuiz":
 		if e.complexity.Mutation.StartQuiz == nil {
@@ -1307,7 +1293,7 @@ type Query {
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
-  FinishQuiz(input: FinishQuizInput!): TakeQuiz!
+  # FinishQuiz(input: FinishQuizInput!): TakeQuiz!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
   DeleteUser(id: String!): User!
@@ -1395,29 +1381,6 @@ func (ec *executionContext) field_Mutation_DeleteUser_argsID(
 	}
 
 	var zeroVal string
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_FinishQuiz_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := ec.field_Mutation_FinishQuiz_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_FinishQuiz_argsInput(
-	ctx context.Context,
-	rawArgs map[string]any,
-) (models.FinishQuizInput, error) {
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNFinishQuizInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐFinishQuizInput(ctx, tmp)
-	}
-
-	var zeroVal models.FinishQuizInput
 	return zeroVal, nil
 }
 
@@ -3503,77 +3466,6 @@ func (ec *executionContext) fieldContext_Mutation_StartQuiz(ctx context.Context,
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_StartQuiz_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Mutation_FinishQuiz(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_FinishQuiz(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
-		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().FinishQuiz(rctx, fc.Args["input"].(models.FinishQuizInput))
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(*models.TakeQuiz)
-	fc.Result = res
-	return ec.marshalNTakeQuiz2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐTakeQuiz(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_Mutation_FinishQuiz(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Mutation",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			switch field.Name {
-			case "id":
-				return ec.fieldContext_TakeQuiz_id(ctx, field)
-			case "user_id":
-				return ec.fieldContext_TakeQuiz_user_id(ctx, field)
-			case "options":
-				return ec.fieldContext_TakeQuiz_options(ctx, field)
-			case "quiz_id":
-				return ec.fieldContext_TakeQuiz_quiz_id(ctx, field)
-			case "started_at":
-				return ec.fieldContext_TakeQuiz_started_at(ctx, field)
-			case "completed_at":
-				return ec.fieldContext_TakeQuiz_completed_at(ctx, field)
-			case "result":
-				return ec.fieldContext_TakeQuiz_result(ctx, field)
-			}
-			return nil, fmt.Errorf("no field named %q was found under type TakeQuiz", field.Name)
-		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_FinishQuiz_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -9368,13 +9260,6 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "FinishQuiz":
-			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_FinishQuiz(ctx, field)
-			})
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "UpdateUser":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_UpdateUser(ctx, field)
@@ -10552,11 +10437,6 @@ func (ec *executionContext) marshalNFile2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewa
 		return graphql.Null
 	}
 	return ec._File(ctx, sel, v)
-}
-
-func (ec *executionContext) unmarshalNFinishQuizInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐFinishQuizInput(ctx context.Context, v any) (models.FinishQuizInput, error) {
-	res, err := ec.unmarshalInputFinishQuizInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNFloat2float64(ctx context.Context, v any) (float64, error) {

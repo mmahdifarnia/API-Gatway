@@ -2,7 +2,6 @@ package resolvers
 
 import (
 	"context"
-	"log"
 
 	"github.com/visakm/api-gateway/convert"
 	"github.com/visakm/api-gateway/graph/models"
@@ -89,31 +88,8 @@ func (r *mutationResolver) CheckQuestion(ctx context.Context, input models.Check
 		return nil, err
 	}
 
-	log.Println("takeQuizPB", convert.ConvertOptionsPBToGQL(takeQuizPB.GetOptions()))
-
-	takeQuizGQL := &models.TakeQuiz{
-		ID:          takeQuizPB.GetId(),
-		QuizID:      takeQuizPB.GetQuizId(),
-		UserID:      takeQuizPB.GetUserId(),
-		Options:     convert.ConvertOptionsPBToGQL(takeQuizPB.GetOptions()),
-		StartedAt:   takeQuizPB.GetStartedAt().AsTime(),
-		CompletedAt: nil,
-		Result:      nil,
-	}
-	return takeQuizGQL, nil
-}
-
-// FinishQuiz resolver
-func (r *mutationResolver) FinishQuiz(ctx context.Context, input models.FinishQuizInput) (*models.TakeQuiz, error) {
-	takeQuizPB, err := r.ArchetypeMicroStub.FinishQuiz(ctx, &archetype_pb.FinishQuizInputPB{
-		TakeQuizId: input.TakeQuizID,
-	})
-
-	if err != nil {
-		return nil, err
-	}
-
 	completedAt := takeQuizPB.GetCompletedAt().AsTime()
+
 	takeQuizGQL := &models.TakeQuiz{
 		ID:          takeQuizPB.GetId(),
 		QuizID:      takeQuizPB.GetQuizId(),
@@ -125,6 +101,29 @@ func (r *mutationResolver) FinishQuiz(ctx context.Context, input models.FinishQu
 	}
 	return takeQuizGQL, nil
 }
+
+// // FinishQuiz resolver
+// func (r *mutationResolver) FinishQuiz(ctx context.Context, input models.FinishQuizInput) (*models.TakeQuiz, error) {
+// 	takeQuizPB, err := r.ArchetypeMicroStub.FinishQuiz(ctx, &archetype_pb.FinishQuizInputPB{
+// 		TakeQuizId: input.TakeQuizID,
+// 	})
+
+// 	if err != nil {
+// 		return nil, err
+// 	}
+
+// 	completedAt := takeQuizPB.GetCompletedAt().AsTime()
+// 	takeQuizGQL := &models.TakeQuiz{
+// 		ID:          takeQuizPB.GetId(),
+// 		QuizID:      takeQuizPB.GetQuizId(),
+// 		UserID:      takeQuizPB.GetUserId(),
+// 		Options:     convert.ConvertOptionsPBToGQL(takeQuizPB.GetOptions()),
+// 		StartedAt:   takeQuizPB.GetStartedAt().AsTime(),
+// 		CompletedAt: &completedAt,
+// 		Result:      convert.ConvertResultPBToGQL(takeQuizPB.GetResult()),
+// 	}
+// 	return takeQuizGQL, nil
+// }
 
 func (r *queryResolver) DownloadResult(ctx context.Context, input models.DownloadResultInput) (string, error) {
 	resultURLPB, err := r.ArchetypeMicroStub.DownloadResult(ctx, &archetype_pb.DownloadResultInputPB{
