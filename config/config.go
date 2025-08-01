@@ -8,8 +8,8 @@ import (
 )
 
 type Config struct {
-	GRPC_AAA_SERVER_ADDR       string `envconfig:"GRPC_AAA_SERVER_ADDR" default:"localhost:50051"`
-	GRPC_ARCHETYPE_SERVER_ADDR string `envconfig:"GRPC_ARCHETYPE_SERVER_ADDR" default:"localhost:50052"`
+	GRPC_AAA_SERVER_ADDR       string `envconfig:"GRPC_AAA_SERVER_ADDR" default:"localhost:50052"`
+	GRPC_ARCHETYPE_SERVER_ADDR string `envconfig:"GRPC_ARCHETYPE_SERVER_ADDR" default:"localhost:50051"`
 	GRPC_TLS                   bool   `envconfig:"GRPC_TLS" default:"false"`
 	GQL_PLAYGROUND_ROUTE       string `envconfig:"GQL_PLAYGROUND_ROUTE" default:"/playground"`
 	GQL_SERVER_ROUTE           string `envconfig:"GQL_SERVER_ROUTE" default:"/graphql"`

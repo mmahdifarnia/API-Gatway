@@ -1,8 +1,10 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
+	"net/http"
 
 	adaptor "github.com/gofiber/adaptor/v2"
 	"github.com/gofiber/fiber/v2"
@@ -39,7 +41,12 @@ func main() {
 	fiberApp.Use(logger.New())
 	fiberApp.Use(helmet.New(helmet.Config{
 		CrossOriginEmbedderPolicy: "false",
-		ContentSecurityPolicy:     "img-src 'self' data: apollo-server-landing-page.cdn.apollographql.com; script-src 'self' https: 'unsafe-inline'; manifest-src 'self' apollo-server-landing-page.cdn.apollographql.com; frame-src 'self' sandbox.embed.apollographql.com;",
+		ContentSecurityPolicy: func() string {
+			if config.APP_CONFIG.APP_ENV == "development" {
+				return "img-src 'self' data: apollo-server-landing-page.cdn.apollographql.com; script-src 'self' https: 'unsafe-inline'; manifest-src 'self' apollo-server-landing-page.cdn.apollographql.com; frame-src 'self' sandbox.embed.apollographql.com;"
+			}
+			return ""
+		}(),
 	}))
 	fiberApp.Use(cors.New(cors.Config{
 		AllowOrigins: "*",
@@ -47,15 +54,33 @@ func main() {
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
 	}))
 
+	// fiberApp.Use(encryptcookie.New(encryptcookie.Config{
+	// 	Key:    "secret-thirty-2-character-string",
+	// 	Except: []string{csrf.ConfigDefault.CookieName}, // exclude CSRF cookie
+	// }))
+	// fiberApp.Use(csrf.New(csrf.Config{
+	// 	KeyLookup:      "header:" + csrf.HeaderName,
+	// 	CookieSameSite: "Lax",
+	// 	CookieSecure:   true,
+	// 	CookieHTTPOnly: false,
+	// }))
+
 	srv, sndBox := graphServer.Serve()
-	// GraphQL endpoint
-	fiberApp.All(config.APP_CONFIG.GQL_SERVER_ROUTE, adaptor.HTTPHandler(srv))
+	// GraphQL endpoint with Fiber context injection
+	fiberApp.All(config.APP_CONFIG.GQL_SERVER_ROUTE, func(c *fiber.Ctx) error {
+		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := context.WithValue(r.Context(), "fiber", c)
+			r = r.WithContext(ctx)
+			srv.ServeHTTP(w, r)
+		})
+
+		return adaptor.HTTPHandler(handler)(c)
+	})
 	// Playground endpoint
 	fiberApp.All(config.APP_CONFIG.GQL_PLAYGROUND_ROUTE, adaptor.HTTPHandler(sndBox))
 
-	// Routes
+	// Upload Route
 	fiberApp.Post("/upload", func(c *fiber.Ctx) error {
-		// Get first file from form field "document":
 		file, err := c.FormFile("file")
 		if err != nil {
 			return err

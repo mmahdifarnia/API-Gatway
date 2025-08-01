@@ -58,11 +58,6 @@ type Archetype struct {
 	UpdatedAt          time.Time     `json:"updated_at"`
 }
 
-type AuthToken struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-}
-
 type CheckQuestionInput struct {
 	QuestionNo uint8          `json:"question_no"`
 	Answers    []*AnswerInput `json:"answers"`
@@ -70,12 +65,14 @@ type CheckQuestionInput struct {
 }
 
 type CreateUserInput struct {
-	FirstName string        `json:"first_name"`
-	LastName  string        `json:"last_name"`
-	Email     string        `json:"email"`
-	Password  string        `json:"password"`
-	Username  *string       `json:"username,omitempty"`
-	Address   *AddressInput `json:"address,omitempty"`
+	FirstName     string        `json:"first_name"`
+	LastName      string        `json:"last_name"`
+	Email         string        `json:"email"`
+	Password      string        `json:"password"`
+	Username      *string       `json:"username,omitempty"`
+	Address       *AddressInput `json:"address,omitempty"`
+	BirthDate     *time.Time    `json:"birth_date,omitempty"`
+	CooldownUntil *time.Time    `json:"cooldown_until,omitempty"`
 }
 
 type DownloadResultInput struct {
@@ -98,6 +95,11 @@ type GetTakeQuizInput struct {
 
 type GetUserInput struct {
 	ID string `json:"id"`
+}
+
+type JWTToken struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
 }
 
 type Mode struct {
@@ -177,11 +179,21 @@ type SignInInput struct {
 	Password string `json:"password"`
 }
 
+type SignInOutput struct {
+	User  *User     `json:"user"`
+	Token *JWTToken `json:"token"`
+}
+
 type SignUpInput struct {
 	FirstName string `json:"first_name"`
 	LastName  string `json:"last_name"`
 	Email     string `json:"email"`
 	Password  string `json:"password"`
+}
+
+type SignUpOutput struct {
+	User  *User     `json:"user"`
+	Token *JWTToken `json:"token"`
 }
 
 type StartQuizInput struct {
@@ -200,22 +212,26 @@ type TakeQuiz struct {
 }
 
 type UpdateUserInput struct {
-	ID        string        `json:"id"`
-	FirstName *string       `json:"first_name,omitempty"`
-	LastName  *string       `json:"last_name,omitempty"`
-	Email     *string       `json:"email,omitempty"`
-	Password  *string       `json:"password,omitempty"`
-	Address   *AddressInput `json:"address,omitempty"`
+	ID            string        `json:"id"`
+	FirstName     *string       `json:"first_name,omitempty"`
+	LastName      *string       `json:"last_name,omitempty"`
+	Email         *string       `json:"email,omitempty"`
+	Password      *string       `json:"password,omitempty"`
+	Address       *AddressInput `json:"address,omitempty"`
+	BirthDate     *time.Time    `json:"birth_date,omitempty"`
+	CooldownUntil *time.Time    `json:"cooldown_until,omitempty"`
 }
 
 type User struct {
-	ID        string   `json:"id"`
-	FirstName string   `json:"first_name"`
-	LastName  string   `json:"last_name"`
-	Username  *string  `json:"username,omitempty"`
-	Email     string   `json:"email"`
-	Avatar    *File    `json:"avatar,omitempty"`
-	Address   *Address `json:"address,omitempty"`
+	ID            string     `json:"id"`
+	FirstName     string     `json:"first_name"`
+	LastName      string     `json:"last_name"`
+	Username      *string    `json:"username,omitempty"`
+	Email         string     `json:"email"`
+	Avatar        *File      `json:"avatar,omitempty"`
+	Address       *Address   `json:"address,omitempty"`
+	BirthDate     *time.Time `json:"birth_date,omitempty"`
+	CooldownUntil *time.Time `json:"cooldown_until,omitempty"`
 }
 
 type ModeType string

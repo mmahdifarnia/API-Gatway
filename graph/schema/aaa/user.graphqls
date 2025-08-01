@@ -6,6 +6,8 @@ type User {
   email: String!
   avatar: File
   address: Address
+  birth_date: Time
+  cooldown_until: Time
 }
 
 type Address {
@@ -22,6 +24,8 @@ input UpdateUserInput {
   email: String
   password: String
   address: AddressInput
+  birth_date: Time
+  cooldown_until: Time
 }
 
 input CreateUserInput {
@@ -31,6 +35,8 @@ input CreateUserInput {
   password: String!
   username: String
   address: AddressInput
+  birth_date: Time
+  cooldown_until: Time
 }
 
 input GetUserInput {

@@ -15,13 +15,13 @@ type Query {
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
-  # FinishQuiz(input: FinishQuizInput!): TakeQuiz!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
   DeleteUser(id: String!): User!
-  # SignIn(input: SignInInput!): AuthToken!
-  # SignUp(input: SignUpInput!): AuthToken!
-  # RefreshToken(input: RefreshTokenInput!): AuthToken!
+  SignIn(input: SignInInput!): SignInOutput!
+  SignUp(input: SignUpInput!): SignUpOutput!
+  SignOut: Boolean!
+  RefreshToken(input: RefreshTokenInput!): JWTToken!
 }
 
 type File {

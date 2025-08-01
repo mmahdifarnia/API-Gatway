@@ -82,15 +82,15 @@ type ComplexityRoot struct {
 		UpdatedAt          func(childComplexity int) int
 	}
 
-	AuthToken struct {
-		AccessToken  func(childComplexity int) int
-		RefreshToken func(childComplexity int) int
-	}
-
 	File struct {
 		CreatedAt func(childComplexity int) int
 		FilePath  func(childComplexity int) int
 		Metadata  func(childComplexity int) int
+	}
+
+	JWTToken struct {
+		AccessToken  func(childComplexity int) int
+		RefreshToken func(childComplexity int) int
 	}
 
 	Mode struct {
@@ -108,6 +108,10 @@ type ComplexityRoot struct {
 		CheckQuestion func(childComplexity int, input models.CheckQuestionInput) int
 		CreateUser    func(childComplexity int, input models.CreateUserInput) int
 		DeleteUser    func(childComplexity int, id string) int
+		RefreshToken  func(childComplexity int, input models.RefreshTokenInput) int
+		SignIn        func(childComplexity int, input models.SignInInput) int
+		SignOut       func(childComplexity int) int
+		SignUp        func(childComplexity int, input models.SignUpInput) int
 		StartQuiz     func(childComplexity int, input models.StartQuizInput) int
 		UpdateUser    func(childComplexity int, input models.UpdateUserInput) int
 	}
@@ -172,6 +176,16 @@ type ComplexityRoot struct {
 		Signs    func(childComplexity int) int
 	}
 
+	SignInOutput struct {
+		Token func(childComplexity int) int
+		User  func(childComplexity int) int
+	}
+
+	SignUpOutput struct {
+		Token func(childComplexity int) int
+		User  func(childComplexity int) int
+	}
+
 	TakeQuiz struct {
 		CompletedAt func(childComplexity int) int
 		ID          func(childComplexity int) int
@@ -183,13 +197,15 @@ type ComplexityRoot struct {
 	}
 
 	User struct {
-		Address   func(childComplexity int) int
-		Avatar    func(childComplexity int) int
-		Email     func(childComplexity int) int
-		FirstName func(childComplexity int) int
-		ID        func(childComplexity int) int
-		LastName  func(childComplexity int) int
-		Username  func(childComplexity int) int
+		Address       func(childComplexity int) int
+		Avatar        func(childComplexity int) int
+		BirthDate     func(childComplexity int) int
+		CooldownUntil func(childComplexity int) int
+		Email         func(childComplexity int) int
+		FirstName     func(childComplexity int) int
+		ID            func(childComplexity int) int
+		LastName      func(childComplexity int) int
+		Username      func(childComplexity int) int
 	}
 }
 
@@ -199,6 +215,10 @@ type MutationResolver interface {
 	UpdateUser(ctx context.Context, input models.UpdateUserInput) (*models.User, error)
 	CreateUser(ctx context.Context, input models.CreateUserInput) (*models.User, error)
 	DeleteUser(ctx context.Context, id string) (*models.User, error)
+	SignIn(ctx context.Context, input models.SignInInput) (*models.SignInOutput, error)
+	SignUp(ctx context.Context, input models.SignUpInput) (*models.SignUpOutput, error)
+	SignOut(ctx context.Context) (bool, error)
+	RefreshToken(ctx context.Context, input models.RefreshTokenInput) (*models.JWTToken, error)
 }
 type QueryResolver interface {
 	Archetype(ctx context.Context, id string) (*models.Archetype, error)
@@ -403,20 +423,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Archetype.UpdatedAt(childComplexity), true
 
-	case "AuthToken.access_token":
-		if e.complexity.AuthToken.AccessToken == nil {
-			break
-		}
-
-		return e.complexity.AuthToken.AccessToken(childComplexity), true
-
-	case "AuthToken.refresh_token":
-		if e.complexity.AuthToken.RefreshToken == nil {
-			break
-		}
-
-		return e.complexity.AuthToken.RefreshToken(childComplexity), true
-
 	case "File.created_at":
 		if e.complexity.File.CreatedAt == nil {
 			break
@@ -437,6 +443,20 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.File.Metadata(childComplexity), true
+
+	case "JWTToken.access_token":
+		if e.complexity.JWTToken.AccessToken == nil {
+			break
+		}
+
+		return e.complexity.JWTToken.AccessToken(childComplexity), true
+
+	case "JWTToken.refresh_token":
+		if e.complexity.JWTToken.RefreshToken == nil {
+			break
+		}
+
+		return e.complexity.JWTToken.RefreshToken(childComplexity), true
 
 	case "Mode.archetype":
 		if e.complexity.Mode.Archetype == nil {
@@ -529,6 +549,49 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Mutation.DeleteUser(childComplexity, args["id"].(string)), true
+
+	case "Mutation.RefreshToken":
+		if e.complexity.Mutation.RefreshToken == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_RefreshToken_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.RefreshToken(childComplexity, args["input"].(models.RefreshTokenInput)), true
+
+	case "Mutation.SignIn":
+		if e.complexity.Mutation.SignIn == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_SignIn_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.SignIn(childComplexity, args["input"].(models.SignInInput)), true
+
+	case "Mutation.SignOut":
+		if e.complexity.Mutation.SignOut == nil {
+			break
+		}
+
+		return e.complexity.Mutation.SignOut(childComplexity), true
+
+	case "Mutation.SignUp":
+		if e.complexity.Mutation.SignUp == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_SignUp_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.SignUp(childComplexity, args["input"].(models.SignUpInput)), true
 
 	case "Mutation.StartQuiz":
 		if e.complexity.Mutation.StartQuiz == nil {
@@ -847,6 +910,34 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.ShortArchetype.Signs(childComplexity), true
 
+	case "SignInOutput.token":
+		if e.complexity.SignInOutput.Token == nil {
+			break
+		}
+
+		return e.complexity.SignInOutput.Token(childComplexity), true
+
+	case "SignInOutput.user":
+		if e.complexity.SignInOutput.User == nil {
+			break
+		}
+
+		return e.complexity.SignInOutput.User(childComplexity), true
+
+	case "SignUpOutput.token":
+		if e.complexity.SignUpOutput.Token == nil {
+			break
+		}
+
+		return e.complexity.SignUpOutput.Token(childComplexity), true
+
+	case "SignUpOutput.user":
+		if e.complexity.SignUpOutput.User == nil {
+			break
+		}
+
+		return e.complexity.SignUpOutput.User(childComplexity), true
+
 	case "TakeQuiz.completed_at":
 		if e.complexity.TakeQuiz.CompletedAt == nil {
 			break
@@ -909,6 +1000,20 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.User.Avatar(childComplexity), true
+
+	case "User.birth_date":
+		if e.complexity.User.BirthDate == nil {
+			break
+		}
+
+		return e.complexity.User.BirthDate(childComplexity), true
+
+	case "User.cooldown_until":
+		if e.complexity.User.CooldownUntil == nil {
+			break
+		}
+
+		return e.complexity.User.CooldownUntil(childComplexity), true
 
 	case "User.email":
 		if e.complexity.User.Email == nil {
@@ -1063,9 +1168,19 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 }
 
 var sources = []*ast.Source{
-	{Name: "../schema/aaa/authentication.graphqls", Input: `type AuthToken {
+	{Name: "../schema/aaa/jwt.graphqls", Input: `type JWTToken {
   access_token: String!
   refresh_token: String!
+}
+
+type SignInOutput {
+  user: User!
+  token: JWTToken!
+}
+
+type SignUpOutput {
+  user: User!
+  token: JWTToken!
 }
 
 input SignInInput {
@@ -1092,6 +1207,8 @@ input RefreshTokenInput {
   email: String!
   avatar: File
   address: Address
+  birth_date: Time
+  cooldown_until: Time
 }
 
 type Address {
@@ -1108,6 +1225,8 @@ input UpdateUserInput {
   email: String
   password: String
   address: AddressInput
+  birth_date: Time
+  cooldown_until: Time
 }
 
 input CreateUserInput {
@@ -1117,6 +1236,8 @@ input CreateUserInput {
   password: String!
   username: String
   address: AddressInput
+  birth_date: Time
+  cooldown_until: Time
 }
 
 input GetUserInput {
@@ -1293,13 +1414,13 @@ type Query {
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
-  # FinishQuiz(input: FinishQuizInput!): TakeQuiz!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
   DeleteUser(id: String!): User!
-  # SignIn(input: SignInInput!): AuthToken!
-  # SignUp(input: SignUpInput!): AuthToken!
-  # RefreshToken(input: RefreshTokenInput!): AuthToken!
+  SignIn(input: SignInInput!): SignInOutput!
+  SignUp(input: SignUpInput!): SignUpOutput!
+  SignOut: Boolean!
+  RefreshToken(input: RefreshTokenInput!): JWTToken!
 }
 
 type File {
@@ -1381,6 +1502,75 @@ func (ec *executionContext) field_Mutation_DeleteUser_argsID(
 	}
 
 	var zeroVal string
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_RefreshToken_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_Mutation_RefreshToken_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_RefreshToken_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (models.RefreshTokenInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNRefreshTokenInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐRefreshTokenInput(ctx, tmp)
+	}
+
+	var zeroVal models.RefreshTokenInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_SignIn_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_Mutation_SignIn_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_SignIn_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (models.SignInInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNSignInInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignInInput(ctx, tmp)
+	}
+
+	var zeroVal models.SignInInput
+	return zeroVal, nil
+}
+
+func (ec *executionContext) field_Mutation_SignUp_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_Mutation_SignUp_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_SignUp_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (models.SignUpInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNSignUpInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignUpInput(ctx, tmp)
+	}
+
+	var zeroVal models.SignUpInput
 	return zeroVal, nil
 }
 
@@ -2745,94 +2935,6 @@ func (ec *executionContext) fieldContext_Archetype_updated_at(_ context.Context,
 	return fc, nil
 }
 
-func (ec *executionContext) _AuthToken_access_token(ctx context.Context, field graphql.CollectedField, obj *models.AuthToken) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_AuthToken_access_token(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
-		ctx = rctx // use context from middleware stack in children
-		return obj.AccessToken, nil
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(string)
-	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_AuthToken_access_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AuthToken",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _AuthToken_refresh_token(ctx context.Context, field graphql.CollectedField, obj *models.AuthToken) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_AuthToken_refresh_token(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
-		ctx = rctx // use context from middleware stack in children
-		return obj.RefreshToken, nil
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(string)
-	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_AuthToken_refresh_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AuthToken",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _File_file_path(ctx context.Context, field graphql.CollectedField, obj *models.File) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_File_file_path(ctx, field)
 	if err != nil {
@@ -2960,6 +3062,94 @@ func (ec *executionContext) fieldContext_File_created_at(_ context.Context, fiel
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Time does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JWTToken_access_token(ctx context.Context, field graphql.CollectedField, obj *models.JWTToken) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_JWTToken_access_token(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.AccessToken, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_JWTToken_access_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JWTToken",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JWTToken_refresh_token(ctx context.Context, field graphql.CollectedField, obj *models.JWTToken) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_JWTToken_refresh_token(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.RefreshToken, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_JWTToken_refresh_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JWTToken",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
 		},
 	}
 	return fc, nil
@@ -3525,6 +3715,10 @@ func (ec *executionContext) fieldContext_Mutation_UpdateUser(ctx context.Context
 				return ec.fieldContext_User_avatar(ctx, field)
 			case "address":
 				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
 		},
@@ -3596,6 +3790,10 @@ func (ec *executionContext) fieldContext_Mutation_CreateUser(ctx context.Context
 				return ec.fieldContext_User_avatar(ctx, field)
 			case "address":
 				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
 		},
@@ -3667,6 +3865,10 @@ func (ec *executionContext) fieldContext_Mutation_DeleteUser(ctx context.Context
 				return ec.fieldContext_User_avatar(ctx, field)
 			case "address":
 				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
 		},
@@ -3679,6 +3881,233 @@ func (ec *executionContext) fieldContext_Mutation_DeleteUser(ctx context.Context
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_DeleteUser_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_SignIn(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_SignIn(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().SignIn(rctx, fc.Args["input"].(models.SignInInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.SignInOutput)
+	fc.Result = res
+	return ec.marshalNSignInOutput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignInOutput(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_SignIn(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "user":
+				return ec.fieldContext_SignInOutput_user(ctx, field)
+			case "token":
+				return ec.fieldContext_SignInOutput_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SignInOutput", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_SignIn_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_SignUp(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_SignUp(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().SignUp(rctx, fc.Args["input"].(models.SignUpInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.SignUpOutput)
+	fc.Result = res
+	return ec.marshalNSignUpOutput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignUpOutput(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_SignUp(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "user":
+				return ec.fieldContext_SignUpOutput_user(ctx, field)
+			case "token":
+				return ec.fieldContext_SignUpOutput_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SignUpOutput", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_SignUp_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_SignOut(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_SignOut(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().SignOut(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_SignOut(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_RefreshToken(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_RefreshToken(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().RefreshToken(rctx, fc.Args["input"].(models.RefreshTokenInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.JWTToken)
+	fc.Result = res
+	return ec.marshalNJWTToken2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐJWTToken(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_RefreshToken(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "access_token":
+				return ec.fieldContext_JWTToken_access_token(ctx, field)
+			case "refresh_token":
+				return ec.fieldContext_JWTToken_refresh_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JWTToken", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_RefreshToken_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -4019,6 +4448,10 @@ func (ec *executionContext) fieldContext_Query_GetUser(ctx context.Context, fiel
 				return ec.fieldContext_User_avatar(ctx, field)
 			case "address":
 				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
 		},
@@ -5753,6 +6186,234 @@ func (ec *executionContext) fieldContext_ShortArchetype_language(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _SignInOutput_user(ctx context.Context, field graphql.CollectedField, obj *models.SignInOutput) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SignInOutput_user(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.User, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.User)
+	fc.Result = res
+	return ec.marshalNUser2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐUser(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SignInOutput_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SignInOutput",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_User_id(ctx, field)
+			case "first_name":
+				return ec.fieldContext_User_first_name(ctx, field)
+			case "last_name":
+				return ec.fieldContext_User_last_name(ctx, field)
+			case "username":
+				return ec.fieldContext_User_username(ctx, field)
+			case "email":
+				return ec.fieldContext_User_email(ctx, field)
+			case "avatar":
+				return ec.fieldContext_User_avatar(ctx, field)
+			case "address":
+				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SignInOutput_token(ctx context.Context, field graphql.CollectedField, obj *models.SignInOutput) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SignInOutput_token(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Token, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.JWTToken)
+	fc.Result = res
+	return ec.marshalNJWTToken2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐJWTToken(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SignInOutput_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SignInOutput",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "access_token":
+				return ec.fieldContext_JWTToken_access_token(ctx, field)
+			case "refresh_token":
+				return ec.fieldContext_JWTToken_refresh_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JWTToken", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SignUpOutput_user(ctx context.Context, field graphql.CollectedField, obj *models.SignUpOutput) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SignUpOutput_user(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.User, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.User)
+	fc.Result = res
+	return ec.marshalNUser2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐUser(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SignUpOutput_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SignUpOutput",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_User_id(ctx, field)
+			case "first_name":
+				return ec.fieldContext_User_first_name(ctx, field)
+			case "last_name":
+				return ec.fieldContext_User_last_name(ctx, field)
+			case "username":
+				return ec.fieldContext_User_username(ctx, field)
+			case "email":
+				return ec.fieldContext_User_email(ctx, field)
+			case "avatar":
+				return ec.fieldContext_User_avatar(ctx, field)
+			case "address":
+				return ec.fieldContext_User_address(ctx, field)
+			case "birth_date":
+				return ec.fieldContext_User_birth_date(ctx, field)
+			case "cooldown_until":
+				return ec.fieldContext_User_cooldown_until(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type User", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SignUpOutput_token(ctx context.Context, field graphql.CollectedField, obj *models.SignUpOutput) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SignUpOutput_token(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Token, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*models.JWTToken)
+	fc.Result = res
+	return ec.marshalNJWTToken2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐJWTToken(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SignUpOutput_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SignUpOutput",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "access_token":
+				return ec.fieldContext_JWTToken_access_token(ctx, field)
+			case "refresh_token":
+				return ec.fieldContext_JWTToken_refresh_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JWTToken", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _TakeQuiz_id(ctx context.Context, field graphql.CollectedField, obj *models.TakeQuiz) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_TakeQuiz_id(ctx, field)
 	if err != nil {
@@ -6374,6 +7035,88 @@ func (ec *executionContext) fieldContext_User_address(_ context.Context, field g
 				return ec.fieldContext_Address_postal_code(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Address", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _User_birth_date(ctx context.Context, field graphql.CollectedField, obj *models.User) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_User_birth_date(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BirthDate, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalOTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_User_birth_date(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "User",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Time does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _User_cooldown_until(ctx context.Context, field graphql.CollectedField, obj *models.User) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_User_cooldown_until(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CooldownUntil, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*time.Time)
+	fc.Result = res
+	return ec.marshalOTime2ᚖtimeᚐTime(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_User_cooldown_until(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "User",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Time does not have child fields")
 		},
 	}
 	return fc, nil
@@ -8460,7 +9203,7 @@ func (ec *executionContext) unmarshalInputCreateUserInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"first_name", "last_name", "email", "password", "username", "address"}
+	fieldsInOrder := [...]string{"first_name", "last_name", "email", "password", "username", "address", "birth_date", "cooldown_until"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -8509,6 +9252,20 @@ func (ec *executionContext) unmarshalInputCreateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.Address = data
+		case "birth_date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("birth_date"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BirthDate = data
+		case "cooldown_until":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cooldown_until"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.CooldownUntil = data
 		}
 	}
 
@@ -8773,7 +9530,7 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id", "first_name", "last_name", "email", "password", "address"}
+	fieldsInOrder := [...]string{"id", "first_name", "last_name", "email", "password", "address", "birth_date", "cooldown_until"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -8822,6 +9579,20 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.Address = data
+		case "birth_date":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("birth_date"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.BirthDate = data
+		case "cooldown_until":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cooldown_until"))
+			data, err := ec.unmarshalOTime2ᚖtimeᚐTime(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.CooldownUntil = data
 		}
 	}
 
@@ -9063,24 +9834,29 @@ func (ec *executionContext) _Archetype(ctx context.Context, sel ast.SelectionSet
 	return out
 }
 
-var authTokenImplementors = []string{"AuthToken"}
+var fileImplementors = []string{"File"}
 
-func (ec *executionContext) _AuthToken(ctx context.Context, sel ast.SelectionSet, obj *models.AuthToken) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, authTokenImplementors)
+func (ec *executionContext) _File(ctx context.Context, sel ast.SelectionSet, obj *models.File) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, fileImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := make(map[string]*graphql.FieldSet)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("AuthToken")
-		case "access_token":
-			out.Values[i] = ec._AuthToken_access_token(ctx, field, obj)
+			out.Values[i] = graphql.MarshalString("File")
+		case "file_path":
+			out.Values[i] = ec._File_file_path(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "refresh_token":
-			out.Values[i] = ec._AuthToken_refresh_token(ctx, field, obj)
+		case "metadata":
+			out.Values[i] = ec._File_metadata(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "created_at":
+			out.Values[i] = ec._File_created_at(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -9107,29 +9883,24 @@ func (ec *executionContext) _AuthToken(ctx context.Context, sel ast.SelectionSet
 	return out
 }
 
-var fileImplementors = []string{"File"}
+var jWTTokenImplementors = []string{"JWTToken"}
 
-func (ec *executionContext) _File(ctx context.Context, sel ast.SelectionSet, obj *models.File) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, fileImplementors)
+func (ec *executionContext) _JWTToken(ctx context.Context, sel ast.SelectionSet, obj *models.JWTToken) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, jWTTokenImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := make(map[string]*graphql.FieldSet)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("File")
-		case "file_path":
-			out.Values[i] = ec._File_file_path(ctx, field, obj)
+			out.Values[i] = graphql.MarshalString("JWTToken")
+		case "access_token":
+			out.Values[i] = ec._JWTToken_access_token(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "metadata":
-			out.Values[i] = ec._File_metadata(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "created_at":
-			out.Values[i] = ec._File_created_at(ctx, field, obj)
+		case "refresh_token":
+			out.Values[i] = ec._JWTToken_refresh_token(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -9277,6 +10048,34 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "DeleteUser":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_DeleteUser(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "SignIn":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_SignIn(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "SignUp":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_SignUp(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "SignOut":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_SignOut(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "RefreshToken":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_RefreshToken(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -9852,6 +10651,94 @@ func (ec *executionContext) _ShortArchetype(ctx context.Context, sel ast.Selecti
 	return out
 }
 
+var signInOutputImplementors = []string{"SignInOutput"}
+
+func (ec *executionContext) _SignInOutput(ctx context.Context, sel ast.SelectionSet, obj *models.SignInOutput) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, signInOutputImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SignInOutput")
+		case "user":
+			out.Values[i] = ec._SignInOutput_user(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "token":
+			out.Values[i] = ec._SignInOutput_token(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var signUpOutputImplementors = []string{"SignUpOutput"}
+
+func (ec *executionContext) _SignUpOutput(ctx context.Context, sel ast.SelectionSet, obj *models.SignUpOutput) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, signUpOutputImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SignUpOutput")
+		case "user":
+			out.Values[i] = ec._SignUpOutput_user(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "token":
+			out.Values[i] = ec._SignUpOutput_token(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var takeQuizImplementors = []string{"TakeQuiz"}
 
 func (ec *executionContext) _TakeQuiz(ctx context.Context, sel ast.SelectionSet, obj *models.TakeQuiz) graphql.Marshaler {
@@ -9949,6 +10836,10 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 			out.Values[i] = ec._User_avatar(ctx, field, obj)
 		case "address":
 			out.Values[i] = ec._User_address(ctx, field, obj)
+		case "birth_date":
+			out.Values[i] = ec._User_birth_date(ctx, field, obj)
+		case "cooldown_until":
+			out.Values[i] = ec._User_cooldown_until(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -10503,6 +11394,20 @@ func (ec *executionContext) marshalNJSON2map(ctx context.Context, sel ast.Select
 	return res
 }
 
+func (ec *executionContext) marshalNJWTToken2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐJWTToken(ctx context.Context, sel ast.SelectionSet, v models.JWTToken) graphql.Marshaler {
+	return ec._JWTToken(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNJWTToken2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐJWTToken(ctx context.Context, sel ast.SelectionSet, v *models.JWTToken) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._JWTToken(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNMode2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐMode(ctx context.Context, sel ast.SelectionSet, v *models.Mode) graphql.Marshaler {
 	if v == nil {
 		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
@@ -10591,6 +11496,11 @@ func (ec *executionContext) marshalNQuiz2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewa
 	return ec._Quiz(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNRefreshTokenInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐRefreshTokenInput(ctx context.Context, v any) (models.RefreshTokenInput, error) {
+	res, err := ec.unmarshalInputRefreshTokenInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNShortArchetype2ᚕᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐShortArchetypeᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.ShortArchetype) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
@@ -10643,6 +11553,44 @@ func (ec *executionContext) marshalNShortArchetype2ᚖgithubᚗcomᚋvisakmᚋap
 		return graphql.Null
 	}
 	return ec._ShortArchetype(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNSignInInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignInInput(ctx context.Context, v any) (models.SignInInput, error) {
+	res, err := ec.unmarshalInputSignInInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSignInOutput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignInOutput(ctx context.Context, sel ast.SelectionSet, v models.SignInOutput) graphql.Marshaler {
+	return ec._SignInOutput(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSignInOutput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignInOutput(ctx context.Context, sel ast.SelectionSet, v *models.SignInOutput) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SignInOutput(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNSignUpInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignUpInput(ctx context.Context, v any) (models.SignUpInput, error) {
+	res, err := ec.unmarshalInputSignUpInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSignUpOutput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignUpOutput(ctx context.Context, sel ast.SelectionSet, v models.SignUpOutput) graphql.Marshaler {
+	return ec._SignUpOutput(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSignUpOutput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐSignUpOutput(ctx context.Context, sel ast.SelectionSet, v *models.SignUpOutput) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SignUpOutput(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNStartQuizInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐStartQuizInput(ctx context.Context, v any) (models.StartQuizInput, error) {

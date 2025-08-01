@@ -1,6 +1,16 @@
-type AuthToken {
+type JWTToken {
   access_token: String!
   refresh_token: String!
+}
+
+type SignInOutput {
+  user: User!
+  token: JWTToken!
+}
+
+type SignUpOutput {
+  user: User!
+  token: JWTToken!
 }
 
 input SignInInput {
