@@ -150,3 +150,13 @@ func (r *mutationResolver) SignOut(ctx context.Context) (bool, error) {
 	}
 	return true, nil
 }
+
+func (r *mutationResolver) ForgetPassword(ctx context.Context, input models.ForgetPasswordInput) (bool, error) {
+	res, err := r.AAAMicroStub.ForgetPassword(ctx, &aaa_pb.ForgetPasswordInputPB{
+		Email: input.Email,
+	})
+	if err != nil {
+		return false, err
+	}
+	return res.Success, nil
+}

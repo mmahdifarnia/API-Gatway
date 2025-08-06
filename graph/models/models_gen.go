@@ -79,6 +79,10 @@ type DownloadResultInput struct {
 	TakeQuizID string `json:"take_quiz_id"`
 }
 
+type EmailResultInput struct {
+	ID string `json:"id"`
+}
+
 type File struct {
 	FilePath  string         `json:"file_path"`
 	Metadata  map[string]any `json:"metadata"`
@@ -87,6 +91,10 @@ type File struct {
 
 type FinishQuizInput struct {
 	TakeQuizID string `json:"take_quiz_id"`
+}
+
+type ForgetPasswordInput struct {
+	Email string `json:"email"`
 }
 
 type GetTakeQuizInput struct {

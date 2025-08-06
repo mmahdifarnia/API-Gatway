@@ -15,12 +15,14 @@ type Query {
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
   StartQuiz(input: StartQuizInput!): TakeQuiz!
+  EmailResult(input: EmailResultInput!): Boolean!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
   DeleteUser(id: String!): User!
   SignIn(input: SignInInput!): SignInOutput!
   SignUp(input: SignUpInput!): SignUpOutput!
   SignOut: Boolean!
+  ForgetPassword(input: ForgetPasswordInput!): Boolean!
   RefreshToken(input: RefreshTokenInput!): JWTToken!
 }
 

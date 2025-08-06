@@ -28,3 +28,7 @@ input SignUpInput {
 input RefreshTokenInput {
   refresh_token: String!
 }
+
+input ForgetPasswordInput {
+  email: String!
+}

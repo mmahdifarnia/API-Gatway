@@ -136,3 +136,15 @@ func (r *queryResolver) DownloadResult(ctx context.Context, input models.Downloa
 
 	return resultURLPB.GetUrl(), nil
 }
+
+func (r *mutationResolver) EmailResult(ctx context.Context, input models.EmailResultInput) (bool, error) {
+	emailResultPB, err := r.ArchetypeMicroStub.EmailResult(ctx, &archetype_pb.EmailResultInputPB{
+		TakeQuizId: input.ID,
+	})
+
+	if err != nil {
+		return false, err
+	}
+
+	return emailResultPB.GetSuccess(), nil
+}

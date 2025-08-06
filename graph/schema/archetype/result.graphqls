@@ -9,3 +9,7 @@ type Result {
   shadow_mode: Mode!
   pdf: File!
 }
+
+input EmailResultInput {
+  id: String!
+}
