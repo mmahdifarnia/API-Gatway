@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/visakm/api-gateway/graph/scalar"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/scalar"
 )
 
 type Address struct {
@@ -98,7 +98,8 @@ type ForgetPasswordInput struct {
 }
 
 type GetTakeQuizInput struct {
-	ID string `json:"id"`
+	ID         string `json:"id"`
+	WithResult bool   `json:"with_result"`
 }
 
 type GetUserInput struct {
@@ -158,6 +159,11 @@ type QuizParams struct {
 
 type RefreshTokenInput struct {
 	RefreshToken string `json:"refresh_token"`
+}
+
+type ResetPasswordInput struct {
+	Password string `json:"password"`
+	Token    string `json:"token"`
 }
 
 type Result struct {

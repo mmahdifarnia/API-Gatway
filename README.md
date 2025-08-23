@@ -25,7 +25,7 @@ A high-performance API Gateway built with Go and the Fiber web framework. This g
 
 ```bash
 git clone <your-repo-url>
-cd api-gateway
+cd api-gateway_ms
 ```
 
 2. Install dependencies:
@@ -188,10 +188,10 @@ air
 
 ```bash
 # Build the binary
-go build -o api-gateway main.go
+go build -o api-gateway_ms main.go
 
 # Run the binary
-./api-gateway
+./api-gateway_ms
 ```
 
 ## Docker Support
@@ -217,8 +217,8 @@ CMD ["./main"]
 Build and run with Docker:
 
 ```bash
-docker build -t api-gateway .
-docker run -p 3000:3000 api-gateway
+docker build -t api-gateway_ms .
+docker run -p 3000:3000 api-gateway_ms
 ```
 
 ## Contributing

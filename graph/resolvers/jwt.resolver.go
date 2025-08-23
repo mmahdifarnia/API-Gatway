@@ -2,10 +2,12 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/aaa_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/guard"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
 )
 
 func (r *mutationResolver) SignIn(ctx context.Context, input models.SignInInput) (*models.SignInOutput, error) {
@@ -28,15 +30,17 @@ func (r *mutationResolver) SignIn(ctx context.Context, input models.SignInInput)
 				Name:     "access_token",
 				Value:    accessToken,
 				HTTPOnly: true,
-				Secure:   true,
-				SameSite: "Strict",
+				Secure:   false,
+				Path:     "/",
+				SameSite: "lax",
 			})
 			fiberCtx.Cookie(&fiber.Cookie{
 				Name:     "refresh_token",
 				Value:    refreshToken,
 				HTTPOnly: true,
-				Secure:   true,
-				SameSite: "Strict",
+				Secure:   false,
+				Path:     "/",
+				SameSite: "lax",
 			})
 		}
 	}
@@ -104,6 +108,11 @@ func (r *mutationResolver) SignUp(ctx context.Context, input models.SignUpInput)
 }
 
 func (r *mutationResolver) RefreshToken(ctx context.Context, input models.RefreshTokenInput) (*models.JWTToken, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	refreshTokenOutput, err := r.AAAMicroStub.RefreshToken(ctx, &aaa_pb.RefreshTokenInputPB{
 		RefreshToken: input.RefreshToken,
 	})
@@ -142,6 +151,11 @@ func (r *mutationResolver) RefreshToken(ctx context.Context, input models.Refres
 }
 
 func (r *mutationResolver) SignOut(ctx context.Context) (bool, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return false, err
+	}
+
 	if c := ctx.Value("fiber"); c != nil {
 		if fiberCtx, ok := c.(*fiber.Ctx); ok {
 			fiberCtx.ClearCookie("access_token")
@@ -154,6 +168,18 @@ func (r *mutationResolver) SignOut(ctx context.Context) (bool, error) {
 func (r *mutationResolver) ForgetPassword(ctx context.Context, input models.ForgetPasswordInput) (bool, error) {
 	res, err := r.AAAMicroStub.ForgetPassword(ctx, &aaa_pb.ForgetPasswordInputPB{
 		Email: input.Email,
+	})
+	if err != nil {
+		return false, err
+	}
+	return res.Success, nil
+}
+
+func (r *mutationResolver) ResetPassword(ctx context.Context, input models.ResetPasswordInput) (bool, error) {
+	fmt.Println("input", input)
+	res, err := r.AAAMicroStub.ResetPassword(ctx, &aaa_pb.ResetPasswordInputPB{
+		Password: input.Password,
+		Token:    input.Token,
 	})
 	if err != nil {
 		return false, err

@@ -1,8 +1,8 @@
 package resolvers
 
 import (
-	"github.com/visakm/grpc/protobuf/aaa_pb"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 // This file will not be regenerated automatically.

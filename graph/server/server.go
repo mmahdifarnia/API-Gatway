@@ -10,12 +10,12 @@ import (
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/vektah/gqlparser/v2/ast"
 
-	"github.com/visakm/api-gateway/config"
-	"github.com/visakm/api-gateway/graph/generated"
-	"github.com/visakm/api-gateway/graph/resolvers"
-	grpcClient "github.com/visakm/grpc/client"
-	"github.com/visakm/grpc/protobuf/aaa_pb"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/config"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/generated"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/resolvers"
+	grpcClient "gitlab.testiny.ir/mirror-map/backend/grpc/client"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 func injectServices() *resolvers.Resolver {

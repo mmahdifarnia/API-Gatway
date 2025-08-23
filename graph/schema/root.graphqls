@@ -8,13 +8,13 @@ type Query {
   Archetypes: [ShortArchetype!]!
   Quiz: Quiz!
   GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
-  GetUser(input: GetUserInput!): User!
+  GetUser(input: GetUserInput): User!
   DownloadResult(input: DownloadResultInput!): String!
 }
 
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
-  StartQuiz(input: StartQuizInput!): TakeQuiz!
+  StartQuiz: TakeQuiz!
   EmailResult(input: EmailResultInput!): Boolean!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
@@ -24,6 +24,7 @@ type Mutation {
   SignOut: Boolean!
   ForgetPassword(input: ForgetPasswordInput!): Boolean!
   RefreshToken(input: RefreshTokenInput!): JWTToken!
+  ResetPassword(input: ResetPasswordInput!): Boolean!
 }
 
 type File {

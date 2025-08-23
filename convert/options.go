@@ -1,8 +1,8 @@
 package convert
 
 import (
-	"github.com/visakm/api-gateway/graph/scalar"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/scalar"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 func ConvertOptionsPBToGQL(options map[uint32]*archetype_pb.OptionPB) scalar.Uint8Hash {

@@ -44,6 +44,7 @@ type TakeQuiz {
 
 input GetTakeQuizInput {
   id: ID!
+  with_result: Boolean!
 }
 
 input CheckQuestionInput {

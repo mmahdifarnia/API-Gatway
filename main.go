@@ -12,8 +12,9 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/helmet"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
-	"github.com/visakm/api-gateway/config"
-	graphServer "github.com/visakm/api-gateway/graph/server"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/config"
+	graphServer "gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/server"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/middleware"
 )
 
 func init() {
@@ -49,33 +50,35 @@ func main() {
 		}(),
 	}))
 	fiberApp.Use(cors.New(cors.Config{
-		AllowOrigins: "*",
-		AllowMethods: "GET,POST,HEAD,PUT,DELETE,PATCH,OPTIONS",
-		AllowHeaders: "Origin, Content-Type, Accept, Authorization",
+		AllowOrigins: func() string {
+			if config.APP_CONFIG.APP_ENV == "development" {
+				return "http://localhost"
+			}
+			return "https://mirrorandthemap.com"
+		}(),
+		AllowMethods:     "GET,POST,HEAD,PUT,DELETE,PATCH,OPTIONS",
+		AllowHeaders:     "Origin, Content-Type, Accept, Authorization",
+		AllowCredentials: true,
 	}))
 
-	// fiberApp.Use(encryptcookie.New(encryptcookie.Config{
-	// 	Key:    "secret-thirty-2-character-string",
-	// 	Except: []string{csrf.ConfigDefault.CookieName}, // exclude CSRF cookie
-	// }))
-	// fiberApp.Use(csrf.New(csrf.Config{
-	// 	KeyLookup:      "header:" + csrf.HeaderName,
-	// 	CookieSameSite: "Lax",
-	// 	CookieSecure:   true,
-	// 	CookieHTTPOnly: false,
-	// }))
+	fiberApp.Use(middleware.AuthMiddleware())
 
 	srv, sndBox := graphServer.Serve()
 	// GraphQL endpoint with Fiber context injection
 	fiberApp.All(config.APP_CONFIG.GQL_SERVER_ROUTE, func(c *fiber.Ctx) error {
 		handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := context.WithValue(r.Context(), "fiber", c)
+			// Add user from Fiber locals if available
+			if user := c.Locals("user"); user != nil {
+				ctx = context.WithValue(ctx, "user", user)
+			}
 			r = r.WithContext(ctx)
 			srv.ServeHTTP(w, r)
 		})
 
 		return adaptor.HTTPHandler(handler)(c)
 	})
+
 	// Playground endpoint
 	fiberApp.All(config.APP_CONFIG.GQL_PLAYGROUND_ROUTE, adaptor.HTTPHandler(sndBox))
 

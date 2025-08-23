@@ -1,8 +1,8 @@
 package convert
 
 import (
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 func convertModePBToGQL(modePB *archetype_pb.ModePB, typeGQL models.ModeType, modesChan chan<- *models.Mode) {

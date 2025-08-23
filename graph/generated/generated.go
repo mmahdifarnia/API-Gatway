@@ -16,8 +16,8 @@ import (
 	"github.com/99designs/gqlgen/graphql/introspection"
 	gqlparser "github.com/vektah/gqlparser/v2"
 	"github.com/vektah/gqlparser/v2/ast"
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/api-gateway/graph/scalar"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/scalar"
 )
 
 // region    ************************** generated!.gotpl **************************
@@ -111,10 +111,11 @@ type ComplexityRoot struct {
 		EmailResult    func(childComplexity int, input models.EmailResultInput) int
 		ForgetPassword func(childComplexity int, input models.ForgetPasswordInput) int
 		RefreshToken   func(childComplexity int, input models.RefreshTokenInput) int
+		ResetPassword  func(childComplexity int, input models.ResetPasswordInput) int
 		SignIn         func(childComplexity int, input models.SignInInput) int
 		SignOut        func(childComplexity int) int
 		SignUp         func(childComplexity int, input models.SignUpInput) int
-		StartQuiz      func(childComplexity int, input models.StartQuizInput) int
+		StartQuiz      func(childComplexity int) int
 		UpdateUser     func(childComplexity int, input models.UpdateUserInput) int
 	}
 
@@ -123,7 +124,7 @@ type ComplexityRoot struct {
 		Archetypes     func(childComplexity int) int
 		DownloadResult func(childComplexity int, input models.DownloadResultInput) int
 		GetTakeQuiz    func(childComplexity int, input models.GetTakeQuizInput) int
-		GetUser        func(childComplexity int, input models.GetUserInput) int
+		GetUser        func(childComplexity int, input *models.GetUserInput) int
 		Quiz           func(childComplexity int) int
 	}
 
@@ -213,7 +214,7 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	CheckQuestion(ctx context.Context, input models.CheckQuestionInput) (*models.TakeQuiz, error)
-	StartQuiz(ctx context.Context, input models.StartQuizInput) (*models.TakeQuiz, error)
+	StartQuiz(ctx context.Context) (*models.TakeQuiz, error)
 	EmailResult(ctx context.Context, input models.EmailResultInput) (bool, error)
 	UpdateUser(ctx context.Context, input models.UpdateUserInput) (*models.User, error)
 	CreateUser(ctx context.Context, input models.CreateUserInput) (*models.User, error)
@@ -223,13 +224,14 @@ type MutationResolver interface {
 	SignOut(ctx context.Context) (bool, error)
 	ForgetPassword(ctx context.Context, input models.ForgetPasswordInput) (bool, error)
 	RefreshToken(ctx context.Context, input models.RefreshTokenInput) (*models.JWTToken, error)
+	ResetPassword(ctx context.Context, input models.ResetPasswordInput) (bool, error)
 }
 type QueryResolver interface {
 	Archetype(ctx context.Context, id string) (*models.Archetype, error)
 	Archetypes(ctx context.Context) ([]*models.ShortArchetype, error)
 	Quiz(ctx context.Context) (*models.Quiz, error)
 	GetTakeQuiz(ctx context.Context, input models.GetTakeQuizInput) (*models.TakeQuiz, error)
-	GetUser(ctx context.Context, input models.GetUserInput) (*models.User, error)
+	GetUser(ctx context.Context, input *models.GetUserInput) (*models.User, error)
 	DownloadResult(ctx context.Context, input models.DownloadResultInput) (string, error)
 }
 
@@ -590,6 +592,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Mutation.RefreshToken(childComplexity, args["input"].(models.RefreshTokenInput)), true
 
+	case "Mutation.ResetPassword":
+		if e.complexity.Mutation.ResetPassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_ResetPassword_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.ResetPassword(childComplexity, args["input"].(models.ResetPasswordInput)), true
+
 	case "Mutation.SignIn":
 		if e.complexity.Mutation.SignIn == nil {
 			break
@@ -626,12 +640,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			break
 		}
 
-		args, err := ec.field_Mutation_StartQuiz_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.StartQuiz(childComplexity, args["input"].(models.StartQuizInput)), true
+		return e.complexity.Mutation.StartQuiz(childComplexity), true
 
 	case "Mutation.UpdateUser":
 		if e.complexity.Mutation.UpdateUser == nil {
@@ -698,7 +707,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.complexity.Query.GetUser(childComplexity, args["input"].(models.GetUserInput)), true
+		return e.complexity.Query.GetUser(childComplexity, args["input"].(*models.GetUserInput)), true
 
 	case "Query.Quiz":
 		if e.complexity.Query.Quiz == nil {
@@ -1097,6 +1106,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputGetTakeQuizInput,
 		ec.unmarshalInputGetUserInput,
 		ec.unmarshalInputRefreshTokenInput,
+		ec.unmarshalInputResetPasswordInput,
 		ec.unmarshalInputSignInInput,
 		ec.unmarshalInputSignUpInput,
 		ec.unmarshalInputStartQuizInput,
@@ -1284,6 +1294,11 @@ input AddressInput {
   street: String!
   postal_code: String!
 }
+
+input ResetPasswordInput {
+  password: String!
+  token: String!
+}
 `, BuiltIn: false},
 	{Name: "../schema/archetype/archetype.graphqls", Input: `# ATTENTION!
 # ArchetypeName enum must be matched with database models.
@@ -1393,6 +1408,7 @@ type TakeQuiz {
 
 input GetTakeQuizInput {
   id: ID!
+  with_result: Boolean!
 }
 
 input CheckQuestionInput {
@@ -1445,13 +1461,13 @@ type Query {
   Archetypes: [ShortArchetype!]!
   Quiz: Quiz!
   GetTakeQuiz(input: GetTakeQuizInput!): TakeQuiz!
-  GetUser(input: GetUserInput!): User!
+  GetUser(input: GetUserInput): User!
   DownloadResult(input: DownloadResultInput!): String!
 }
 
 type Mutation {
   CheckQuestion(input: CheckQuestionInput!): TakeQuiz!
-  StartQuiz(input: StartQuizInput!): TakeQuiz!
+  StartQuiz: TakeQuiz!
   EmailResult(input: EmailResultInput!): Boolean!
   UpdateUser(input: UpdateUserInput!): User!
   CreateUser(input: CreateUserInput!): User!
@@ -1461,6 +1477,7 @@ type Mutation {
   SignOut: Boolean!
   ForgetPassword(input: ForgetPasswordInput!): Boolean!
   RefreshToken(input: RefreshTokenInput!): JWTToken!
+  ResetPassword(input: ResetPasswordInput!): Boolean!
 }
 
 type File {
@@ -1614,6 +1631,29 @@ func (ec *executionContext) field_Mutation_RefreshToken_argsInput(
 	return zeroVal, nil
 }
 
+func (ec *executionContext) field_Mutation_ResetPassword_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := ec.field_Mutation_ResetPassword_argsInput(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg0
+	return args, nil
+}
+func (ec *executionContext) field_Mutation_ResetPassword_argsInput(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (models.ResetPasswordInput, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+	if tmp, ok := rawArgs["input"]; ok {
+		return ec.unmarshalNResetPasswordInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐResetPasswordInput(ctx, tmp)
+	}
+
+	var zeroVal models.ResetPasswordInput
+	return zeroVal, nil
+}
+
 func (ec *executionContext) field_Mutation_SignIn_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -1657,29 +1697,6 @@ func (ec *executionContext) field_Mutation_SignUp_argsInput(
 	}
 
 	var zeroVal models.SignUpInput
-	return zeroVal, nil
-}
-
-func (ec *executionContext) field_Mutation_StartQuiz_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
-	var err error
-	args := map[string]any{}
-	arg0, err := ec.field_Mutation_StartQuiz_argsInput(ctx, rawArgs)
-	if err != nil {
-		return nil, err
-	}
-	args["input"] = arg0
-	return args, nil
-}
-func (ec *executionContext) field_Mutation_StartQuiz_argsInput(
-	ctx context.Context,
-	rawArgs map[string]any,
-) (models.StartQuizInput, error) {
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
-	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNStartQuizInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐStartQuizInput(ctx, tmp)
-	}
-
-	var zeroVal models.StartQuizInput
 	return zeroVal, nil
 }
 
@@ -1788,13 +1805,13 @@ func (ec *executionContext) field_Query_GetUser_args(ctx context.Context, rawArg
 func (ec *executionContext) field_Query_GetUser_argsInput(
 	ctx context.Context,
 	rawArgs map[string]any,
-) (models.GetUserInput, error) {
+) (*models.GetUserInput, error) {
 	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 	if tmp, ok := rawArgs["input"]; ok {
-		return ec.unmarshalNGetUserInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐGetUserInput(ctx, tmp)
+		return ec.unmarshalOGetUserInput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐGetUserInput(ctx, tmp)
 	}
 
-	var zeroVal models.GetUserInput
+	var zeroVal *models.GetUserInput
 	return zeroVal, nil
 }
 
@@ -3691,7 +3708,7 @@ func (ec *executionContext) _Mutation_StartQuiz(ctx context.Context, field graph
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().StartQuiz(rctx, fc.Args["input"].(models.StartQuizInput))
+		return ec.resolvers.Mutation().StartQuiz(rctx)
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -3708,7 +3725,7 @@ func (ec *executionContext) _Mutation_StartQuiz(ctx context.Context, field graph
 	return ec.marshalNTakeQuiz2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐTakeQuiz(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_Mutation_StartQuiz(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_StartQuiz(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -3733,17 +3750,6 @@ func (ec *executionContext) fieldContext_Mutation_StartQuiz(ctx context.Context,
 			}
 			return nil, fmt.Errorf("no field named %q was found under type TakeQuiz", field.Name)
 		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_StartQuiz_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
 	}
 	return fc, nil
 }
@@ -4310,6 +4316,61 @@ func (ec *executionContext) fieldContext_Mutation_RefreshToken(ctx context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_ResetPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_ResetPassword(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().ResetPassword(rctx, fc.Args["input"].(models.ResetPasswordInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_ResetPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_ResetPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_Archetype(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_Archetype(ctx, field)
 	if err != nil {
@@ -4605,7 +4666,7 @@ func (ec *executionContext) _Query_GetUser(ctx context.Context, field graphql.Co
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (any, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Query().GetUser(rctx, fc.Args["input"].(models.GetUserInput))
+		return ec.resolvers.Query().GetUser(rctx, fc.Args["input"].(*models.GetUserInput))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -9583,7 +9644,7 @@ func (ec *executionContext) unmarshalInputGetTakeQuizInput(ctx context.Context, 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"id"}
+	fieldsInOrder := [...]string{"id", "with_result"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -9597,6 +9658,13 @@ func (ec *executionContext) unmarshalInputGetTakeQuizInput(ctx context.Context, 
 				return it, err
 			}
 			it.ID = data
+		case "with_result":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("with_result"))
+			data, err := ec.unmarshalNBoolean2bool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.WithResult = data
 		}
 	}
 
@@ -9651,6 +9719,40 @@ func (ec *executionContext) unmarshalInputRefreshTokenInput(ctx context.Context,
 				return it, err
 			}
 			it.RefreshToken = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputResetPasswordInput(ctx context.Context, obj any) (models.ResetPasswordInput, error) {
+	var it models.ResetPasswordInput
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"password", "token"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "password":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Password = data
+		case "token":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("token"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Token = data
 		}
 	}
 
@@ -10340,6 +10442,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "RefreshToken":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_RefreshToken(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ResetPassword":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_ResetPassword(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -11625,11 +11734,6 @@ func (ec *executionContext) unmarshalNGetTakeQuizInput2githubᚗcomᚋvisakmᚋa
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNGetUserInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐGetUserInput(ctx context.Context, v any) (models.GetUserInput, error) {
-	res, err := ec.unmarshalInputGetUserInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
 func (ec *executionContext) unmarshalNID2string(ctx context.Context, v any) (string, error) {
 	res, err := graphql.UnmarshalID(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -11775,6 +11879,11 @@ func (ec *executionContext) unmarshalNRefreshTokenInput2githubᚗcomᚋvisakmᚋ
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNResetPasswordInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐResetPasswordInput(ctx context.Context, v any) (models.ResetPasswordInput, error) {
+	res, err := ec.unmarshalInputResetPasswordInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNShortArchetype2ᚕᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐShortArchetypeᚄ(ctx context.Context, sel ast.SelectionSet, v []*models.ShortArchetype) graphql.Marshaler {
 	ret := make(graphql.Array, len(v))
 	var wg sync.WaitGroup
@@ -11865,11 +11974,6 @@ func (ec *executionContext) marshalNSignUpOutput2ᚖgithubᚗcomᚋvisakmᚋapi�
 		return graphql.Null
 	}
 	return ec._SignUpOutput(ctx, sel, v)
-}
-
-func (ec *executionContext) unmarshalNStartQuizInput2githubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐStartQuizInput(ctx context.Context, v any) (models.StartQuizInput, error) {
-	res, err := ec.unmarshalInputStartQuizInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v any) (string, error) {
@@ -12323,6 +12427,14 @@ func (ec *executionContext) marshalOFile2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewa
 		return graphql.Null
 	}
 	return ec._File(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOGetUserInput2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐGetUserInput(ctx context.Context, v any) (*models.GetUserInput, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := ec.unmarshalInputGetUserInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalOResult2ᚖgithubᚗcomᚋvisakmᚋapiᚑgatewayᚋgraphᚋmodelsᚐResult(ctx context.Context, sel ast.SelectionSet, v *models.Result) graphql.Marshaler {

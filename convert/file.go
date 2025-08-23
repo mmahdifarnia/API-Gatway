@@ -1,8 +1,8 @@
 package convert
 
 import (
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/aaa_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
 )
 
 func ConvertFilePBToGQL(file *aaa_pb.FilePB) *models.File {

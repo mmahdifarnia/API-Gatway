@@ -1,17 +1,16 @@
-module github.com/visakm/api-gateway
+module gitlab.testiny.ir/mirror-map/backend/api-gateway_ms
 
 go 1.24.3
-
-replace github.com/visakm/grpc => ../grpc
 
 require (
 	github.com/99designs/gqlgen v0.17.74
 	github.com/gofiber/adaptor/v2 v2.2.1
 	github.com/gofiber/fiber/v2 v2.52.8
+	github.com/golang-jwt/jwt/v5 v5.3.0
 	github.com/joho/godotenv v1.5.1
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/vektah/gqlparser/v2 v2.5.27
-	github.com/visakm/grpc v0.0.0-00010101000000-000000000000
+	gitlab.testiny.ir/mirror-map/backend/grpc v0.0.0-00010101000000-000000000000
 	go.mongodb.org/mongo-driver v1.17.4
 	google.golang.org/protobuf v1.36.6
 )

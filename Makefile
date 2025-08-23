@@ -1,7 +1,7 @@
 .PHONY: run build clean deps dev dev-tools gqlgen 
 
 # Variables
-APP_NAME=api-gateway
+APP_NAME=api-gateway_ms
 PORT=3000
 
 # Run the application

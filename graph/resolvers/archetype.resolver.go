@@ -3,9 +3,9 @@ package resolvers
 import (
 	"context"
 
-	"github.com/visakm/api-gateway/convert"
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/convert"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 // GetArchetypeByID resolver

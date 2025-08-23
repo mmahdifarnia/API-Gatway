@@ -2,10 +2,12 @@ package resolvers
 
 import (
 	"context"
+	"fmt"
 
-	"github.com/visakm/api-gateway/convert"
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/convert"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/guard"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
 )
 
 // Quiz resolver
@@ -29,8 +31,16 @@ func (r *queryResolver) Quiz(ctx context.Context) (*models.Quiz, error) {
 
 // GetQuizByID resolver
 func (r *queryResolver) GetTakeQuiz(ctx context.Context, input models.GetTakeQuizInput) (*models.TakeQuiz, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	fmt.Println(input)
+
 	takeQuizPB, err := r.ArchetypeMicroStub.GetTakeQuiz(ctx, &archetype_pb.GetTakeQuizInputPB{
-		Id: input.ID,
+		Id:         input.ID,
+		WithResult: input.WithResult,
 	})
 
 	if err != nil {
@@ -52,10 +62,14 @@ func (r *queryResolver) GetTakeQuiz(ctx context.Context, input models.GetTakeQui
 }
 
 // StartQuiz resolver
-func (r *mutationResolver) StartQuiz(ctx context.Context, input models.StartQuizInput) (*models.TakeQuiz, error) {
+func (r *mutationResolver) StartQuiz(ctx context.Context) (*models.TakeQuiz, error) {
+	user, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	takeQuizPB, err := r.ArchetypeMicroStub.StartQuiz(ctx, &archetype_pb.StartQuizInputPB{
-		QuizId: input.QuizID,
-		UserId: input.UserID,
+		UserId: user.ID,
 	})
 
 	if err != nil {
@@ -76,6 +90,10 @@ func (r *mutationResolver) StartQuiz(ctx context.Context, input models.StartQuiz
 
 // CheckQuestion resolver
 func (r *mutationResolver) CheckQuestion(ctx context.Context, input models.CheckQuestionInput) (*models.TakeQuiz, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
 
 	inputPB := &archetype_pb.CheckQuestionInputPB{
 		QuestionNo: uint32(input.QuestionNo),
@@ -102,30 +120,12 @@ func (r *mutationResolver) CheckQuestion(ctx context.Context, input models.Check
 	return takeQuizGQL, nil
 }
 
-// // FinishQuiz resolver
-// func (r *mutationResolver) FinishQuiz(ctx context.Context, input models.FinishQuizInput) (*models.TakeQuiz, error) {
-// 	takeQuizPB, err := r.ArchetypeMicroStub.FinishQuiz(ctx, &archetype_pb.FinishQuizInputPB{
-// 		TakeQuizId: input.TakeQuizID,
-// 	})
-
-// 	if err != nil {
-// 		return nil, err
-// 	}
-
-// 	completedAt := takeQuizPB.GetCompletedAt().AsTime()
-// 	takeQuizGQL := &models.TakeQuiz{
-// 		ID:          takeQuizPB.GetId(),
-// 		QuizID:      takeQuizPB.GetQuizId(),
-// 		UserID:      takeQuizPB.GetUserId(),
-// 		Options:     convert.ConvertOptionsPBToGQL(takeQuizPB.GetOptions()),
-// 		StartedAt:   takeQuizPB.GetStartedAt().AsTime(),
-// 		CompletedAt: &completedAt,
-// 		Result:      convert.ConvertResultPBToGQL(takeQuizPB.GetResult()),
-// 	}
-// 	return takeQuizGQL, nil
-// }
-
 func (r *queryResolver) DownloadResult(ctx context.Context, input models.DownloadResultInput) (string, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return "", err
+	}
+
 	resultURLPB, err := r.ArchetypeMicroStub.DownloadResult(ctx, &archetype_pb.DownloadResultInputPB{
 		TakeQuizId: input.TakeQuizID,
 	})
@@ -138,6 +138,11 @@ func (r *queryResolver) DownloadResult(ctx context.Context, input models.Downloa
 }
 
 func (r *mutationResolver) EmailResult(ctx context.Context, input models.EmailResultInput) (bool, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return false, err
+	}
+
 	emailResultPB, err := r.ArchetypeMicroStub.EmailResult(ctx, &archetype_pb.EmailResultInputPB{
 		TakeQuizId: input.ID,
 	})

@@ -49,3 +49,8 @@ input AddressInput {
   street: String!
   postal_code: String!
 }
+
+input ResetPasswordInput {
+  password: String!
+  token: String!
+}

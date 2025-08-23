@@ -3,14 +3,28 @@ package resolvers
 import (
 	"context"
 
-	"github.com/visakm/api-gateway/convert"
-	"github.com/visakm/api-gateway/graph/models"
-	"github.com/visakm/grpc/protobuf/aaa_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/convert"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/models"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/guard"
+	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
 )
 
-func (r *queryResolver) GetUser(ctx context.Context, input models.GetUserInput) (*models.User, error) {
+func (r *queryResolver) GetUser(ctx context.Context, input *models.GetUserInput) (*models.User, error) {
+	user, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var userID string
+
+	if input.ID != "" {
+		userID = input.ID
+	} else {
+		userID = user.ID
+	}
+
 	userPB, err := r.AAAMicroStub.GetUser(ctx, &aaa_pb.GetUserInputPB{
-		Id: input.ID,
+		Id: userID,
 	})
 
 	if err != nil {
@@ -38,6 +52,11 @@ func (r *queryResolver) GetUser(ctx context.Context, input models.GetUserInput) 
 }
 
 func (r *mutationResolver) UpdateUser(ctx context.Context, input models.UpdateUserInput) (*models.User, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	userPB, err := r.AAAMicroStub.UpdateUser(ctx, &aaa_pb.UpdateUserInputPB{
 		Id:        input.ID,
 		FirstName: *input.FirstName,
@@ -77,6 +96,11 @@ func (r *mutationResolver) UpdateUser(ctx context.Context, input models.UpdateUs
 }
 
 func (r *mutationResolver) DeleteUser(ctx context.Context, id string) (*models.User, error) {
+	_, err := guard.RequireAuth(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	userPB, err := r.AAAMicroStub.DeleteUser(ctx, &aaa_pb.DeleteUserInputPB{
 		Id: id,
 	})
