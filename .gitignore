@@ -19,9 +19,8 @@ air
 go.work
 
 # Environment variables
-.env
-.env.local
-.env.production
+.env*
+!.env.example
 
 # IDE files
 .vscode/
@@ -61,3 +60,5 @@ coverage/
 tmp/ 
 *.pem
 .netrc
+ssh-*.txt
+netrc.txt

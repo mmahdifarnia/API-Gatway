@@ -56,16 +56,19 @@ provide_ansible_files:
     name: $ENVIRONMENT
 
 build_production:
+  extends: .build
   stage: production
   variables:
     ENV_BASE64: $PRODUCT_ENV
   rules:
     - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_REF_NAME == 'main'
+  before_script:
+    - cat $NETRC | base64 -d > .netrc
+    - !reference [.build, before_script]
   tags:
     - ansible_navigator
   needs:
     - provide_ansible_files
-  extends: .build
   when: manual
   allow_failure: false
   environment:
