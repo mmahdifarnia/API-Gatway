@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  api_gateway:
+    container_name: api-gateway_ms
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - "${APP_PORT}"
+    restart: unless-stopped
+
+networks:
+  mirror-map:
+    external: true

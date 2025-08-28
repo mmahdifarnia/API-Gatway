@@ -13,25 +13,27 @@ import (
 	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/config"
 	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/generated"
 	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/graph/resolvers"
-	grpcClient "gitlab.testiny.ir/mirror-map/backend/grpc/client"
-	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/aaa_pb"
-	"gitlab.testiny.ir/mirror-map/backend/grpc/protobuf/archetype_pb"
+	"gitlab.testiny.ir/mirror-map/backend/api-gateway_ms/grpc/stub"
 )
 
-func injectServices() *resolvers.Resolver {
+// var resolver *resolvers.Resolver
 
-	ArchetypeMicroStub := archetype_pb.NewArchetypeMicroClient(grpcClient.Connect(config.APP_CONFIG.GRPC_ARCHETYPE_SERVER_ADDR))
-	AAAMicroStub := aaa_pb.NewAAAMicroClient(grpcClient.Connect(config.APP_CONFIG.GRPC_AAA_SERVER_ADDR))
-	return &resolvers.Resolver{
-		ArchetypeMicroStub: ArchetypeMicroStub,
-		AAAMicroStub:       AAAMicroStub,
-	}
-}
+// func init() {
+// 	stubs := stub.NewApiGatewayStubs()
+// 	resolver = &resolvers.Resolver{
+// 		ArchetypeMicroStub: stubs.ArchetypeMicroStub,
+// 		AAAMicroStub:       stubs.AAAMicroStub,
+// 	}
+// }
 
 func Serve() (*handler.Server, http.Handler) {
+	stubs := stub.NewApiGatewayStubs()
 
 	srv := handler.New(generated.NewExecutableSchema(generated.Config{
-		Resolvers: injectServices(),
+		Resolvers: &resolvers.Resolver{
+			ArchetypeMicroStub: stubs.ArchetypeMicroStub,
+			AAAMicroStub:       stubs.AAAMicroStub,
+		},
 	}))
 
 	srv.AddTransport(transport.Options{})

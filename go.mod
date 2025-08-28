@@ -10,7 +10,7 @@ require (
 	github.com/joho/godotenv v1.5.1
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/vektah/gqlparser/v2 v2.5.27
-	gitlab.testiny.ir/mirror-map/backend/grpc v0.0.0-00010101000000-000000000000
+	gitlab.testiny.ir/mirror-map/backend/grpc v1.0.0
 	go.mongodb.org/mongo-driver v1.17.4
 	google.golang.org/protobuf v1.36.6
 )
